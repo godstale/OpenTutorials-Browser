@@ -1,0 +1,50 @@
+{
+  "$schema": "./schemas/course-index.schema.json",
+  "version": "1.0.0",
+  "lastUpdated": "2026-07-11T12:10:00Z",
+  "courses": [
+    {
+      "slug": "iot-communication",
+      "title": "아두이노 IoT 프로젝트 마스터 클래스",
+      "description": "USB·블루투스·WiFi·이더넷·RF 등 다양한 통신 기술을 활용해 실제 IoT 장치를 직접 만들어보는 아두이노 실전 프로젝트 강좌 패키지입니다.",
+      "version": "1.0.0",
+      "author": "Vivo Academy",
+      "category": "Programming",
+      "tags": [
+        "아두이노",
+        "IoT",
+        "블루투스",
+        "WiFi",
+        "이더넷",
+        "RF통신"
+      ],
+      "target_age": "전연령",
+      "thumbnail": "icon:cpu",
+      "downloadUrl": "courses/iot-communication/iot-communication.zip",
+      "packageManifestUrl": "courses/iot-communication/package-manifest.json",
+      "fileSize": 13580685,
+      "published": true
+    },
+    {
+      "slug": "neutral-network-and-llm",
+      "title": "신경망과 LLM 개론",
+      "description": "3Blue1Brown의 시각적인 설명 영상을 바탕으로, 인공 신경망의 기본 원리부터 트랜스포머 기반의 대규모 언어 모델(LLM) 핵심 메커니즘까지 마스터하는 입문 강좌입니다.",
+      "version": "1.0.0",
+      "author": "3Blue1Brown",
+      "category": "Programming",
+      "tags": [
+        "신경망",
+        "LLM",
+        "딥러닝",
+        "트랜스포머",
+        "인공지능"
+      ],
+      "target_age": "전연령",
+      "thumbnail": "icon:brain",
+      "downloadUrl": "courses/neutral-network-and-llm/neutral-network-and-llm.zip",
+      "packageManifestUrl": "courses/neutral-network-and-llm/package-manifest.json",
+      "fileSize": 2854679,
+      "published": true
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "title": "신경망과 LLM 개론",
+  "slug": "neutral-network-and-llm",
+  "description": "3Blue1Brown의 시각적인 설명 영상을 바탕으로, 인공 신경망의 기본 원리부터 트랜스포머 기반의 대규모 언어 모델(LLM) 핵심 메커니즘까지 마스터하는 입문 강좌입니다.",
+  "bundler_protocol_version": "1.0.0",
+  "target_age": "전연령",
+  "category": "Programming",
+  "thumbnail": "icon:brain",
+  "published": true,
+  "sequential_play": false,
+  "force_checkpoint": false,
+  "version": "1.0.0",
+  "changelog": "최초 릴리즈",
+  "courses": [
+    {
+      "slug": "neutral-network-and-llm",
+      "title": "신경망과 LLM 개론",
+      "description": "신경망의 기본 원리와 LLM의 핵심 메커니즘을 시각적으로 학습합니다.",
+      "tags": ["신경망", "LLM", "딥러닝", "트랜스포머", "인공지능"]
+    }
+  ]
+}

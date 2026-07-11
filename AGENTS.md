@@ -1,0 +1,55 @@
+# AGENTS.md
+
+> OpenAI, GitHub Copilot, Gemini 등 AI Agent가 이 저장소(OpenTutorials-Browser)에서 작업할 때 참고하는 지침 파일.
+
+## 프로젝트 목적
+이 저장소는 OpenTutorials 클라이언트 앱이 강좌를 발견(Discover), 검색(Search), 다운로드(Download)할 수 있도록 단일 인덱스 파일(`courses.json`)과 강좌 리소스 매핑을 유지관리합니다.
+
+AI Agent는 인덱스 파일(`courses.json`)의 무결성을 검증하고, 신규 강좌 등록 요청 시 인덱스를 자동으로 재빌드하거나 오류를 수정하는 핵심적인 유지보수 작업을 담당합니다.
+
+---
+
+## AI Agent의 주요 작업 절차
+
+### 1. 신규 강좌 등록 / 업데이트 요청 처리
+사용자가 신규 강좌를 등록하거나 메타데이터를 수정해 달라고 요청하면 아래 단계를 따릅니다.
+
+1. **폴더 구조 준비**:
+   - `courses/<course-slug>/` 폴더를 생성하거나 확인합니다.
+   - 해당 폴더 내에 강좌 번들 ZIP 파일 및 `package-manifest.json`을 직접 배치하거나, 외부 링크로 지정할 경우 메타데이터 정보만 취합합니다.
+2. **`courses.json` 업데이트**:
+   - `courses.json` 내 `courses` 배열에 해당 강좌 정보를 규격에 맞춰 삽입합니다.
+   - `lastUpdated` 필드를 현재 시간(ISO 8601 UTC 포맷)으로 갱신합니다.
+3. **통합 유효성 검증**:
+   - 신규 추가된 항목을 포함하여 전체 `courses.json` 파일이 JSON 스키마 규격을 충족하는지 검증합니다.
+   - 제공된 `downloadUrl`이 작동하는 링크인지 HTTP 헤더 요청(HEAD / GET)으로 검사합니다.
+
+### 2. 빌드 및 검증 스크립트 실행
+자동화 검증 스크립트를 작성하여 로컬 검증 및 CI 파이프라인에서 실행합니다.
+- `tools/validate_index.py` (또는 Node.js 스크립트): `courses.json` 유효성 검증 및 링크 브로큰 체크 수행.
+
+---
+
+## 아카이브 검증 체크리스트 (번들 브라우저 전용)
+
+AI Agent는 변경사항을 커밋하거나 PR을 완료하기 전에 다음 항목을 100% 만족해야 합니다.
+
+### [B1] JSON 문법 및 Schema 준수
+- `courses.json`은 반드시 JSON 문법상 완벽하게 파싱되어야 합니다.
+- `schemas/course-index.schema.json` 파일의 규격을 완벽하게 충족해야 합니다.
+
+### [B2] 필수 필드 유효성
+- `courses[]` 내 모든 강좌 객체는 `slug`, `title`, `description`, `version`, `downloadUrl`, `category`, `target_age` 필드를 필수로 가져야 합니다.
+- `slug`는 소문자 영문, 숫자, 하이픈(`-`)만 허용하며 저장소 내에서 유일해야 합니다.
+
+### [B3] 리소스 도달 가능성 (Link Alive)
+- `downloadUrl`에 표기된 리소스(예: GitHub Raw 주소, Release 주소)가 실제로 접근 가능해야 합니다. (HTTP Status `200 OK` 확인)
+
+### [B4] 다운로드 ZIP 파일 무결성
+- 로컬 호스팅(`courses/<slug>/<slug>.zip`) 방식인 경우, 해당 ZIP 파일이 물리적으로 디스크에 존재하며, 손상되지 않은 유효한 ZIP 아카이브 포맷인지 확인합니다.
+
+---
+
+## 템플릿 파일
+
+기초적인 courses.json 구성 예시는 프로젝트 루트의 `courses.json`을 참고하며, 스키마는 `schemas/course-index.schema.json`에 정의합니다.
