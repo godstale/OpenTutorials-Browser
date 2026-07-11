@@ -1,4 +1,17 @@
+# 백엔드 관련 코드
+supabase/
+
+# 숨김 폴더
 .agents/
 .claude/
 .vscode/
+.github/
+
+# tools 폴더
+tools/
+
+# AI Agent 지침 파일
+AGENTS.md
+
+# 임시 폴더
 temp/
