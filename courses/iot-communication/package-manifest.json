@@ -2,7 +2,7 @@
   "title": "아두이노 IoT 프로젝트 마스터 클래스",
   "slug": "iot-communication",
   "description": "USB·블루투스·WiFi·이더넷·RF 등 다양한 통신 기술을 활용해 실제 IoT 장치를 직접 만들어보는 아두이노 실전 프로젝트 강좌 패키지입니다.",
-  "bundler_protocol_version": "1.2.1",
+  "bundler_protocol_version": "1.1.5",
   "target_age": "10+",
   "category": "Programming",
   "language": "ko",
@@ -15,8 +15,8 @@
   "published": true,
   "sequential_play": false,
   "force_checkpoint": false,
-  "version": "1.0.2",
-  "changelog": "버전 1.0.2 업데이트",
+  "version": "1.0.5",
+  "changelog": "버전 1.0.5 업데이트",
   "tags": [
     "아두이노",
     "IoT",
@@ -172,5 +172,6 @@
         "무선네트워크"
       ]
     }
-  ]
+  ],
+  "license": "CC-BY-NC-4.0"
 }

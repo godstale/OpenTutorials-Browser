@@ -9,9 +9,9 @@
   },
   "thumbnail": "icon:brain",
   "published": true,
-  "version": "1.0.3",
-  "changelog": "버전 1.0.3 업데이트",
-  "bundler_protocol_version": "1.2.1",
+  "version": "1.0.7",
+  "changelog": "버전 1.0.7 업데이트",
+  "bundler_protocol_version": "1.1.5",
   "target_age": "all",
   "category": "AI",
   "language": "ko",
@@ -21,5 +21,7 @@
     "신경망",
     "LLM",
     "트랜스포머"
-  ]
+  ],
+  "license": "CC-BY-NC-4.0",
+  "license_file": "LICENSE.md"
 }
