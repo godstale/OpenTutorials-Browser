@@ -1,0 +1,61 @@
+# Chapter 03 | LESSON 3-8: 조이스틱으로 X·Y축과 버튼 함께 읽기
+
+조이스틱 모듈은 두 개의 가변저항(X축, Y축)과 누름 버튼 하나가 합쳐진 입력 장치입니다. 게임 컨트롤러처럼 방향을 아날로그 값으로, 누름 여부를 디지털 값으로 동시에 읽을 수 있어서 지금까지 배운 아날로그 입력과 디지털 입력을 한 번에 연습하기 좋은 부품입니다.
+
+![조이스틱 제어 강의 영상 썸네일](https://img.youtube.com/vi/iZdrN16ENuk/hqdefault.jpg)
+
+## 회로: 세 개의 신호선
+
+조이스틱의 X축 출력, Y축 출력, 버튼 출력을 각각 8, 9, 10번 핀에 연결합니다. X·Y축은 가변저항이 만들어내는 연속적인 전압 변화를 읽고, 버튼은 눌림 여부만 확인합니다.
+
+## 코드로 살펴보기
+
+```arduino
+void setup()
+{
+    Serial.begin(9600);
+    pinMode(8, INPUT);
+    pinMode(9, INPUT);
+    pinMode(10, INPUT);
+    digitalWrite(10, HIGH);
+}
+
+void loop()
+{
+    int x;
+    int y;
+    int Button;
+
+    x = analogRead(8);
+    y = analogRead(9);
+    Button = digitalRead(10);
+
+    Serial.print("X Axis ");
+    Serial.print(x, DEC);
+
+    Serial.print(", Y Axis ");
+    Serial.print(y, DEC);
+
+    Serial.print(", Button State is ");
+
+    if(Button == 0)
+    {
+        Serial.println("ON");
+    }
+    else if(Button == 1)
+    {
+        Serial.println("OFF");
+    }
+    delay(300);
+}
+```
+
+`analogRead(8)`과 `analogRead(9)`로 X축과 Y축의 값을 각각 읽습니다. 조이스틱을 가만히 두면 중앙값 근처, 한쪽으로 기울이면 값이 커지거나 작아지는 식으로 변화합니다. 버튼은 `digitalRead(10)`으로 읽는데, 눌렸을 때 0(LOW), 떼었을 때 1(HIGH)로 나오도록 되어 있어서 `if(Button == 0)`일 때 `"ON"`을 출력합니다.
+
+`Serial.print(x, DEC)`처럼 두 번째 인자로 `DEC`를 넘기면 그 값을 10진수로 출력하라는 의미입니다. 여러 값을 한 줄에 이어서 출력할 때는 이렇게 `Serial.print()`를 여러 번 이어 쓰고, 줄의 맨 마지막에만 `Serial.println()`을 써서 줄바꿈을 합니다.
+
+> 시리얼 모니터를 보면서 조이스틱을 상하좌우로 움직여보면 X, Y 값이 어떻게 변하는지 직접 관찰할 수 있습니다. 이 값의 범위를 파악해두면, 이후 "조이스틱으로 서보모터 각도를 조종하기"처럼 앞서 배운 출력 장치와 조합하는 응용도 시도해볼 수 있습니다.
+
+## 왜 중요한가요?
+
+하나의 부품에서 아날로그 입력 두 개와 디지털 입력 하나를 동시에 다루는 첫 사례입니다. 여러 값을 한 번에 읽고, 이를 하나의 문자열로 조합해 출력하는 방식은 이후 여러 센서를 결합한 프로젝트를 만들 때 그대로 활용할 수 있는 기술입니다.

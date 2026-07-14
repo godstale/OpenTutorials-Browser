@@ -1,0 +1,51 @@
+# Chapter 05 | LESSON 5-2: 라이트 컵 - 기울여서 밝기를 조절하는 응용 실습
+
+지금까지 배운 것들을 하나로 모아볼 시간입니다. 라이트 컵은 컵을 기울이는 방향에 따라 LED 밝기가 점점 밝아지거나 어두워지는 응용 프로젝트로, 챕터 3에서 배운 "틸트/스위치 입력 읽기"와 챕터 1에서 배운 "PWM으로 밝기 조절하기"를 조합한 결과물입니다.
+
+![라이트 컵 강의 영상 썸네일](https://img.youtube.com/vi/O8IbTZKcuT8/hqdefault.jpg)
+
+## 회로: 입력과 출력을 함께 연결하기
+
+기울기를 감지하는 스위치를 8번 핀(입력, 내부 풀업 사용)에, LED를 9번 핀(PWM 출력)에 연결합니다. 두 부품이 하나의 스케치 안에서 함께 동작합니다.
+
+## 코드로 살펴보기
+
+```arduino
+int tiltState = 0;
+int brightlevel = 0;
+
+void setup()
+{
+    Serial.begin(9600);
+    pinMode(9, OUTPUT);
+    pinMode(8, INPUT);
+    digitalWrite(8, HIGH);
+}
+
+void loop()
+{
+    tiltState = digitalRead(8);
+
+    if(tiltState == LOW && brightlevel < 255)
+    {
+        brightlevel++;
+    }
+    if(tiltState == HIGH && brightlevel > 0)
+    {
+        brightlevel--;
+    }
+
+    analogWrite(9, brightlevel);
+    delay(30);
+}
+```
+
+`brightlevel`이라는 변수가 이 코드의 핵심입니다. 이 변수는 0~255 사이의 값을 오가며 LED의 밝기를 나타냅니다. `loop()`가 반복될 때마다 스위치 상태(`tiltState`)를 확인해서, 기울어진 방향(LOW)이면 `brightlevel`을 1씩 증가시키고, 반대 방향(HIGH)이면 1씩 감소시킵니다. 다만 `brightlevel < 255`, `brightlevel > 0` 조건이 있어서 값이 0 아래로 내려가거나 255를 넘어가지는 않도록 안전하게 막아줍니다.
+
+마지막으로 `analogWrite(9, brightlevel)`이 매 반복마다 그 값을 LED에 실제로 적용합니다. `delay(30)`으로 아주 짧은 간격마다 이 과정을 반복하기 때문에, 밝기가 계단식으로 뚝뚝 끊기지 않고 사람 눈에는 부드럽게 밝아지고 어두워지는 것처럼 보입니다.
+
+> 이 코드에서 `brightlevel++`, `brightlevel--`처럼 값을 한 번에 1씩만 바꾸고 그것을 아주 짧은 주기로 반복하는 방식은, 급격한 변화 대신 "서서히 변하는" 자연스러운 효과를 만들고 싶을 때 자주 쓰이는 기법입니다. 뒤에서 배울 다른 프로젝트에서 LED 페이드 효과나 모터 속도를 부드럽게 조절할 때도 같은 아이디어를 응용할 수 있습니다.
+
+## 왜 중요한가요?
+
+이 실습은 강좌 전체에서 배운 두 가지 핵심 기술, 즉 "스위치 입력 읽기"(챕터 3)와 "PWM으로 밝기 조절하기"(챕터 1)를 하나의 코드 안에서 자연스럽게 연결한 첫 번째 종합 응용 사례입니다. 입력값을 그대로 출력에 반영하는 대신, `brightlevel`이라는 변수에 "현재 상태"를 기억해뒀다가 조금씩 변화시킨다는 점에서, 단순 반응형 코드를 넘어선 한 단계 더 발전된 설계 방식을 보여줍니다.

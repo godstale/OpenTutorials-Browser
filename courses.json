@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/course-index.schema.json",
   "version": "1.0.0",
-  "lastUpdated": "2026-07-12T10:54:25.416000Z",
+  "lastUpdated": "2026-07-14T21:20:00.000000Z",
   "courses": [
     {
       "slug": "iot-communication",
@@ -25,24 +25,69 @@
       "published": true
     },
     {
-      "slug": "neutral-network-and-llm",
-      "title": "신경망과 LLM 개론",
-      "description": "3Blue1Brown의 시각적인 설명 영상을 바탕으로, 인공 신경망의 기본 원리부터 트랜스포머 기반의 대규모 언어 모델(LLM) 핵심 메커니즘까지 마스터하는 입문 강좌입니다.",
-      "version": "1.0.7",
-      "author": "Kailash",
-      "category": "AI",
+      "slug": "arduino-basic",
+      "title": "아두이노 기초",
+      "description": "LED 하나 깜빡이는 것부터 초음파 센서로 거리를 재고, 조이스틱과 다양한 스위치를 다루는 것까지, 아두이노로 할 수 있는 20가지 기본 실습을 영상과 함께 차근차근 따라 배우는 입문 강좌입니다. 각 실습마다 유튜브 강의 영상과 함께, 회로 구성과 예제 코드를 문장으로 풀어 설명하는 해설 카드를 제공합니다.",
+      "version": "1.0.0",
+      "author": "Make Code",
+      "category": "Programming",
       "tags": [
-        "AI",
-        "Tutorial",
-        "신경망",
-        "LLM",
-        "트랜스포머"
+        "Arduino",
+        "아두이노",
+        "IoT",
+        "센서",
+        "임베디드",
+        "하드웨어"
       ],
       "target_age": "all",
-      "thumbnail": "icon:brain",
-      "downloadUrl": "courses/neutral-network-and-llm/neutral-network-and-llm.zip",
-      "packageManifestUrl": "courses/neutral-network-and-llm/package-manifest.json",
-      "fileSize": 2856207,
+      "thumbnail": "icon:cpu",
+      "downloadUrl": "courses/arduino-basic/arduino-basic.zip",
+      "packageManifestUrl": "courses/arduino-basic/package-manifest.json",
+      "fileSize": 46887,
+      "published": true
+    },
+    {
+      "slug": "esp32-tutorial",
+      "title": "ESP32 기초",
+      "description": "TTGO(ESP32) 보드로 DHT11 온습도 센서 값을 MQTT로 전송하고, 적외선 리모컨 신호를 분석하고, Blynk 앱으로 4채널 릴레이를 원격 제어하고, ESP32-CAM으로 카메라 웹서버를 띄우는 네 가지 실습을 영상과 함께 차근차근 따라 배우는 IoT 입문 강좌입니다. 각 실습마다 유튜브 강의 영상과 함께, 회로 구성과 예제 코드를 문장으로 풀어 설명하는 해설 카드를 제공합니다.",
+      "version": "1.0.1",
+      "author": "Make Code",
+      "category": "Programming",
+      "tags": [
+        "ESP32",
+        "IoT",
+        "MQTT",
+        "WiFi",
+        "임베디드",
+        "하드웨어"
+      ],
+      "target_age": "all",
+      "thumbnail": "icon:cpu",
+      "downloadUrl": "courses/ESP32-Tutorial/esp32-tutorial.zip",
+      "packageManifestUrl": "courses/ESP32-Tutorial/package-manifest.json",
+      "fileSize": 20934,
+      "published": true
+    },
+    {
+      "slug": "raspberrypi-basic",
+      "title": "라즈베리파이 기초",
+      "description": "Yocto 이미지 빌드부터 USB 시리얼 연결, SDK 빌드와 테스트, WiFi 설정, wiringPi를 이용한 GPIO·서보모터·RGB 모듈 제어, Node.js 웹 서버 구축, OLED 디스플레이 제어까지, 라즈베리파이로 임베디드 리눅스 시스템을 다루는 9가지 실습을 유튜브 강의 영상으로 차근차근 따라 배우는 입문 강좌입니다.",
+      "version": "1.0.1",
+      "author": "Make Code",
+      "category": "Programming",
+      "tags": [
+        "Raspberry Pi",
+        "라즈베리파이",
+        "임베디드",
+        "리눅스",
+        "Yocto",
+        "IoT"
+      ],
+      "target_age": "all",
+      "thumbnail": "icon:cpu",
+      "downloadUrl": "courses/RaspberryPi-Basic/raspberrypi-basic.zip",
+      "packageManifestUrl": "courses/RaspberryPi-Basic/package-manifest.json",
+      "fileSize": 12347,
       "published": true
     }
   ]

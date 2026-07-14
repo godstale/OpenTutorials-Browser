@@ -1,0 +1,51 @@
+# Chapter 01 | LESSON 1-2: DHT11 센서 값을 MQTT로 전송하는 코드 뜯어보기
+
+앞선 영상에서 본 것처럼, TTGO(ESP32) 보드에 온습도 센서 DHT11을 연결하면 온도와 습도를 숫자로 읽어올 수 있습니다. 이번 실습은 여기서 한 걸음 더 나아가, 읽은 값을 WiFi를 통해 MQTT라는 방식으로 다른 컴퓨터에 실시간으로 전송합니다.
+
+![DHT11 MQTT 강의 영상 썸네일](https://img.youtube.com/vi/Sb9ImOrcOa0/hqdefault.jpg)
+
+## 회로: DHT11과 OLED 연결하기
+
+TTGO 보드는 대부분 0.96인치 OLED 화면(SSD1306 칩)을 기본 내장하고 있어 별도 배선 없이 값을 화면에 띄울 수 있습니다. DHT11 센서는 다음과 같이 연결합니다.
+
+| DHT11 | TTGO (ESP32) |
+| --- | --- |
+| PWR | 5V |
+| DATA OUT | GPIO22 |
+| GND | GND |
+
+## 코드로 살펴보기
+
+```cpp
+DHT dht(22, DHT11);
+WiFiClient espClient;
+PubSubClient client(espClient);
+
+void loop() {
+    float humid = dht.readHumidity();
+    float tempC = dht.readTemperature();
+
+    if (isnan(humid) || isnan(tempC)) {
+        updateLCD("Fail to read!");
+        return;
+    }
+
+    sprintf(buffer, "H:%2.1f T:%2.1f", humid, tempC);
+    client.publish("ttgo/dht", buffer);
+    updateLCD(buffer);
+
+    client.loop();
+}
+```
+
+`setup()` 단계에서는 두 가지 연결을 순서대로 준비합니다. 먼저 `WiFi.begin(SSID, PASS)`으로 보드를 WiFi 공유기에 접속시키고, 연결이 완료되면 `client.setServer(SERVER, 1883)`으로 MQTT 브로커(중계 서버) 주소를 지정한 뒤 `client.connect("ESP32Client")`로 접속합니다. 여기서 `SSID`, `PASS`, `SERVER`는 예제에서 `"****"`로 가려져 있는데, 실제로 사용할 때는 자신의 WiFi 정보와 MQTT 브로커의 IP 주소로 바꿔줘야 합니다.
+
+`loop()`에서는 `dht.readHumidity()`와 `dht.readTemperature()`로 습도와 온도를 읽습니다. 센서가 아직 안정화되지 않았거나 배선이 잘못되면 `NaN`(숫자가 아님)이 반환될 수 있어서, `isnan()`으로 이를 먼저 확인하고 실패 시 화면에 오류 메시지를 표시한 뒤 함수를 즉시 종료합니다. 정상적으로 값을 읽었다면 `"H:23.5 T:24.1"`과 같은 문자열로 포맷한 뒤, `client.publish("ttgo/dht", buffer)`로 `"ttgo/dht"`라는 토픽(주제)에 데이터를 발행(publish)합니다.
+
+> MQTT는 발행자(publisher)가 특정 토픽에 메시지를 보내면, 그 토픽을 구독(subscribe)하고 있는 모든 수신자가 메시지를 받는 방식입니다. ESP32는 여기서 발행자 역할만 하고 있어서, PC에서 같은 브로커에 접속해 `"ttgo/dht"` 토픽을 구독하면 이 값을 실시간으로 받아볼 수 있습니다.
+
+마지막으로 `client.loop()`는 MQTT 연결을 계속 유지하고, 만약 이 보드가 다른 토픽을 구독하고 있었다면 들어오는 메시지를 처리하는 역할도 합니다. 이 함수를 반복적으로 호출하지 않으면 브로커와의 연결이 끊어질 수 있습니다.
+
+## 왜 중요한가요?
+
+"센서 값을 읽고 → 네트워크로 내보낸다"는 이 흐름은 IoT 프로젝트의 가장 기본적인 뼈대입니다. 이후 실습에서 배울 Blynk도 결국 비슷한 원리로 인터넷을 거쳐 데이터를 주고받는다는 점에서, 이번 카드에서 WiFi 연결과 MQTT publish 개념에 익숙해지면 다음 실습을 이해하기가 한결 수월해집니다.

@@ -1,0 +1,29 @@
+{
+  "title": "라즈베리파이 기초",
+  "slug": "raspberrypi-basic",
+  "description": "Yocto 이미지 빌드부터 USB 시리얼 연결, SDK 빌드와 테스트, WiFi 설정, wiringPi를 이용한 GPIO·서보모터·RGB 모듈 제어, Node.js 웹 서버 구축, OLED 디스플레이 제어까지, 라즈베리파이로 임베디드 리눅스 시스템을 다루는 9가지 실습을 유튜브 강의 영상으로 차근차근 따라 배우는 입문 강좌입니다.",
+  "author": {
+    "nickname": "Make Code",
+    "website": "https://www.youtube.com/@MakeCode"
+  },
+  "thumbnail": "icon:cpu",
+  "published": true,
+  "sequential_play": false,
+  "force_checkpoint": false,
+  "version": "1.0.1",
+  "changelog": "버전 1.0.1 업데이트",
+  "bundler_protocol_version": "1.1.5",
+  "target_age": "all",
+  "category": "Programming",
+  "language": "ko",
+  "tags": [
+    "Raspberry Pi",
+    "라즈베리파이",
+    "임베디드",
+    "리눅스",
+    "Yocto",
+    "IoT"
+  ],
+  "license": "all-rights-reserved",
+  "license_file": "LICENSE.md"
+}
