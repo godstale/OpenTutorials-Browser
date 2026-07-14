@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>라즈베리파이 기초 — Preview</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+       background: #f0f0e8; color: #1a1a1a; height: 100vh; overflow: hidden; }
+.layout { display: flex; height: 100vh; }
+
+/* Sidebar */
+.sidebar { width: 280px; min-width: 280px; background: #fff;
+           border-right: 1px solid #e0e0d8; display: flex;
+           flex-direction: column; overflow: hidden; }
+.sidebar-header { padding: 20px 16px 12px; border-bottom: 1px solid #e0e0d8; }
+.sidebar-label { font-size: 13px; font-weight: 700; color: #2d6a4f;
+                 letter-spacing: 0.05em; margin-bottom: 8px; }
+.course-title { font-size: 13px; font-weight: 600; color: #222;
+                line-height: 1.4; margin-bottom: 4px; }
+.card-count { font-size: 12px; color: #888; }
+.toc-nav { flex: 1; overflow-y: auto; padding: 8px 0; }
+
+/* TOC items */
+.toc-item { padding: 8px 16px; font-size: 13px; cursor: pointer;
+            line-height: 1.4; color: #333; transition: background 0.1s; }
+.toc-item:hover { background: #f0faf5; }
+.toc-item.active { background: #e8f5ee; color: #2d6a4f;
+                   font-weight: 600; border-left: 3px solid #2d6a4f;
+                   padding-left: 13px; }
+.toc-chapter { font-weight: 700; color: #111; font-size: 13px;
+               padding: 10px 16px 4px; cursor: default; }
+.toc-chapter:hover { background: transparent; }
+.toc-section { padding-left: 24px; }
+.toc-section.active { padding-left: 21px; }
+.toc-subsection { padding-left: 36px; }
+.toc-subsection.active { padding-left: 33px; }
+.toc-children { }
+
+/* Main content */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.cards-container { flex: 1; overflow-y: auto; padding: 32px 40px; }
+.card-panel { max-width: 780px; margin: 0 auto; }
+.card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+               padding-bottom: 16px; border-bottom: 2px solid #2d6a4f; }
+.card-badge { background: #2d6a4f; color: #fff; font-size: 11px; font-weight: 700;
+              padding: 3px 10px; border-radius: 12px; white-space: nowrap; }
+.card-title { font-size: 18px; font-weight: 700; color: #111; line-height: 1.3; }
+
+/* Card body markdown styles */
+.card-body { background: #fff; border-radius: 8px; padding: 28px 32px;
+             box-shadow: 0 1px 4px rgba(0,0,0,0.08); line-height: 1.8; }
+.card-body h1 { font-size: 20px; font-weight: 700; margin: 0 0 16px;
+                color: #1a1a1a; border-bottom: 1px solid #e8e8e0;
+                padding-bottom: 8px; }
+.card-body h2 { font-size: 17px; font-weight: 700; margin: 24px 0 10px;
+                color: #2d2d2d; }
+.card-body h3 { font-size: 15px; font-weight: 600; margin: 20px 0 8px;
+                color: #333; }
+.card-body p { margin-bottom: 14px; color: #333; }
+.card-body ul, .card-body ol { margin: 0 0 14px 20px; }
+.card-body li { margin-bottom: 6px; }
+.card-body blockquote { border-left: 4px solid #52b788; padding: 10px 16px;
+                         background: #f0faf5; margin: 16px 0; color: #1a5c3a;
+                         border-radius: 0 4px 4px 0; }
+.card-body img { max-width: 100%; height: auto; border-radius: 6px;
+                 margin: 16px 0; display: block; }
+.card-body code { background: #f4f4f0; padding: 2px 6px; border-radius: 3px;
+                  font-size: 0.9em; font-family: 'Courier New', monospace; }
+.card-body pre { background: #1e1e1e; color: #d4d4d4; padding: 16px;
+                 border-radius: 6px; overflow-x: auto; margin: 16px 0; }
+.card-body pre code { background: none; padding: 0; color: inherit; }
+.card-body strong { font-weight: 700; color: #111; }
+.card-body table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+.card-body th, .card-body td { border: 1px solid #ddd; padding: 8px 12px;
+                                text-align: left; }
+.card-body th { background: #f4f4f0; font-weight: 600; }
+
+/* Navigation bar */
+.nav-bar { display: flex; align-items: center; justify-content: space-between;
+           padding: 12px 40px; background: #fff;
+           border-top: 1px solid #e0e0d8; }
+.nav-btn { background: #fff; border: 1px solid #ccc; color: #333;
+           padding: 8px 20px; border-radius: 6px; cursor: pointer;
+           font-size: 14px; transition: all 0.15s; }
+.nav-btn:hover:not(:disabled) { border-color: #2d6a4f; color: #2d6a4f; }
+.nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.nav-btn-next { background: #2d6a4f; color: #fff; border-color: #2d6a4f; }
+.nav-btn-next:hover:not(:disabled) { background: #245a41; color: #fff; }
+.nav-counter { font-size: 14px; color: #555; font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-label">강좌 목차</div>
+      <div class="course-title">라즈베리파이 기초</div>
+      <div class="card-count">11 카드</div>
+    </div>
+    <nav class="toc-nav"><div class="toc-item toc-chapter" data-card-index="0" onclick="showCard(0)">강좌 소개</div><div class="toc-group"><div class="toc-item toc-chapter toc-chapter">1장. 개발 환경 구축</div><div class="toc-children"><div class="toc-item toc-section" data-card-index="1" onclick="showCard(1)">1.1 Yocto 이미지 빌드하기</div><div class="toc-item toc-section" data-card-index="2" onclick="showCard(2)">1.2 USB-Serial로 보드와 연결하기</div><div class="toc-item toc-section" data-card-index="3" onclick="showCard(3)">1.3 SDK 빌드와 테스트</div></div></div><div class="toc-item toc-chapter" data-card-index="4" onclick="showCard(4)">2장. 네트워크 설정</div><div class="toc-group"><div class="toc-item toc-chapter toc-chapter">3장. GPIO 하드웨어 제어</div><div class="toc-children"><div class="toc-item toc-section" data-card-index="5" onclick="showCard(5)">3.1 wiringPi로 GPIO 다루기</div><div class="toc-item toc-section" data-card-index="6" onclick="showCard(6)">3.2 서보모터 제어하기</div><div class="toc-item toc-section" data-card-index="7" onclick="showCard(7)">3.3 RGB 모듈 제어하기</div></div></div><div class="toc-item toc-chapter" data-card-index="8" onclick="showCard(8)">4장. 웹 서버 구축</div><div class="toc-item toc-chapter" data-card-index="9" onclick="showCard(9)">5장. 디스플레이 제어</div><div class="toc-item toc-chapter" data-card-index="10" onclick="showCard(10)">마무리</div></nav>
+  </aside>
+  <main class="main">
+    <div class="cards-container"><div class="card-panel" data-card="0"><div class="card-header"><span class="card-badge">Card 1</span><h1 class="card-title">강좌 소개</h1></div><div class="card-body"><h1>라즈베리파이 기초 | 강좌 소개: 임베디드 리눅스 시스템 9단계로 다루기</h1>
+<p>라즈베리파이는 단순히 GPIO 핀 몇 개를 켜고 끄는 보드가 아니라, 그 위에서 완전한 리눅스 운영체제가 돌아가는 작은 컴퓨터입니다. 이 강좌는 유튜브 채널 "Make Code"가 제작한 9편의 영상을 바탕으로, 커스텀 리눅스 이미지를 직접 빌드하는 것부터 시작해서 보드에 연결하고, 개발 환경을 갖추고, 네트워크를 설정하고, 하드웨어를 제어하고, 마지막에는 웹 서버와 디스플레이까지 다뤄보는 임베디드 리눅스 입문 강좌입니다.</p>
+<h2>어떻게 구성되어 있나요?</h2>
+<p>이 강좌는 회차마다 하나의 유튜브 강의 영상 카드로 구성됩니다. 각 영상은 실제 화면과 명령어 실행 과정을 보여주므로, 카드에 적힌 순서 그대로 영상을 시청하면서 손으로 따라 하는 것이 가장 좋은 학습 방법입니다. 별도의 코드 해설 카드는 없으니, 세부 명령어나 설정값이 기억나지 않을 때는 해당 영상을 다시 재생해서 확인하세요.</p>
+<blockquote>
+<p>"이미지를 빌드하고, 보드에 연결하고, 하드웨어를 움직여본다" — 이 강좌가 지향하는 실습 흐름입니다.</p>
+</blockquote>
+<h2>무엇을 배우게 되나요?</h2>
+<p>크게 다섯 단계로 진행됩니다. 첫 번째는 Yocto로 이미지를 빌드하고, USB 시리얼로 보드에 접속하고, SDK를 빌드·테스트하는 "개발 환경 구축"입니다. 두 번째는 WiFi를 설정해 보드를 네트워크에 연결하는 단계이고, 세 번째는 wiringPi 라이브러리로 GPIO·서보모터·RGB 모듈을 직접 제어해보는 "GPIO 하드웨어 제어" 단계입니다. 네 번째는 Node.js로 웹 서버를 띄워 브라우저와 보드를 연동하는 단계이며, 마지막으로는 128x32 OLED 디스플레이에 화면을 출력하는 것으로 마무리합니다.</p>
+<h2>준비물</h2>
+<p>라즈베리파이 보드와 SD카드, USB-시리얼 변환 케이블, 그리고 각 회차에서 다루는 서보모터·RGB 모듈·OLED 디스플레이 등이 필요합니다. 지금 당장 모든 부품을 갖추지 않았더라도 영상을 먼저 시청하며 전체 흐름을 익혀두는 것으로 충분히 시작할 수 있습니다.</p>
+<p>다음 카드부터 본격적으로 첫 번째 실습, Yocto 이미지 빌드를 시작해보겠습니다.</p></div></div><div class="card-panel" data-card="1" style="display:none"><div class="card-header"><span class="card-badge">Card 2</span><h1 class="card-title">01-yocto-video.json</h1></div><div class="card-body"><p>{<br />
+  "title": "Yocto 빌드하기 - 강의 영상",<br />
+  "type": "video",<br />
+  "video_info": {<br />
+    "provider": "youtube",<br />
+    "video_id": "W10zUNVK5pg"<br />
+  }<br />
+}</p></div></div><div class="card-panel" data-card="2" style="display:none"><div class="card-header"><span class="card-badge">Card 3</span><h1 class="card-title">02-usbserial-video.json</h1></div><div class="card-body"><p>{<br />
+  "title": "USB to Serial 연결하기 - 강의 영상",<br />
+  "type": "video",<br />
+  "video_info": {<br />
+    "provider": "youtube",<br />
+    "video_id": "pQmiRU7c3WU"<br />
+  }<br />
+}</p></div></div><div class="card-panel" data-card="3" style="display:none"><div class="card-header"><span class="card-badge">Card 4</span><h1 class="card-title">03-sdk-video.json</h1></div><div class="card-body"><p>{<br />
+  "title": "SDK 빌드와 테스트 - 강의 영상",<br />
+  "type": "video",<br />
+  "video_info": {<br />
+    "provider": "youtube",<br />
+    "video_id": "YKQTYvqdcA8"<br />
+  }<br />
+}</p></div></div><div class="card-panel" data-card="4" style="display:none"><div class="card-header"><span class="card-badge">Card 5</span><h1 class="card-title">04-wifi-video.json</h1></div><div class="card-body"><p>{<br />
+  "title": "WiFi 설정하기 - 강의 영상",<br />
+  "type": "video",<br />
+  "video_info": {<br />
+    "provider": "youtube",<br />
+    "video_id": "CgJDidmKiz4"<br />
+  }<br />
+}</p></div></div><div class="card-panel" data-card="5" style="display:none"><div class="card-header"><span class="card-badge">Card 6</span><h1 class="card-title">05-gpio-video.json</h1></div><div class="card-body"><p>{<br />
+  "title": "wiringPi로 GPIO 제어하기 - 강의 영상",<br />
+  "type": "video",<br />
+  "video_info": {<br />
+    "provider": "youtube",<br />
+    "video_id": "n5OArmyOcCU"<br />
+  }<br />
+}</p></div></div><div class="card-panel" data-card="6" style="display:none"><div class="card-header"><span class="card-badge">Card 7</span><h1 class="card-title">06-servo-video.json</h1></div><div class="card-body"><p>{<br />
+  "title": "서보모터 제어하기 - 강의 영상",<br />
+  "type": "video",<br />
+  "video_info": {<br />
+    "provider": "youtube",<br />
+    "video_id": "HnYI-fy9xXY"<br />
+  }<br />
+}</p></div></div><div class="card-panel" data-card="7" style="display:none"><div class="card-header"><span class="card-badge">Card 8</span><h1 class="card-title">07-rgb-video.json</h1></div><div class="card-body"><p>{<br />
+  "title": "RGB 모듈 제어하기 - 강의 영상",<br />
+  "type": "video",<br />
+  "video_info": {<br />
+    "provider": "youtube",<br />
+    "video_id": "sEkzMeARcQg"<br />
+  }<br />
+}</p></div></div><div class="card-panel" data-card="8" style="display:none"><div class="card-header"><span class="card-badge">Card 9</span><h1 class="card-title">08-nodejs-video.json</h1></div><div class="card-body"><p>{<br />
+  "title": "Node.js 웹 서버 구축하기 - 강의 영상",<br />
+  "type": "video",<br />
+  "video_info": {<br />
+    "provider": "youtube",<br />
+    "video_id": "bgJql50aw-o"<br />
+  }<br />
+}</p></div></div><div class="card-panel" data-card="9" style="display:none"><div class="card-header"><span class="card-badge">Card 10</span><h1 class="card-title">09-oled-video.json</h1></div><div class="card-body"><p>{<br />
+  "title": "128x32 OLED 디스플레이 제어하기 - 강의 영상",<br />
+  "type": "video",<br />
+  "video_info": {<br />
+    "provider": "youtube",<br />
+    "video_id": "Vf2XQog4Bxw"<br />
+  }<br />
+}</p></div></div><div class="card-panel" data-card="10" style="display:none"><div class="card-header"><span class="card-badge">Card 11</span><h1 class="card-title">10-outro.mdx</h1></div><div class="card-body"><h1>라즈베리파이 기초 | 마무리: 9단계 실습을 마치며</h1>
+<p>이미지를 직접 빌드하는 것에서 시작해 보드 연결, 개발 환경 구축, 네트워크 설정, GPIO·서보모터·RGB 모듈 제어, 웹 서버 구축, OLED 디스플레이 출력까지, 총 9가지 실습 영상을 모두 시청했습니다. 여기까지 따라온 것만으로도 라즈베리파이를 단순한 GPIO 보드가 아니라 하나의 임베디드 리눅스 시스템으로 다루는 전체 흐름을 경험한 셈입니다.</p>
+<h2>돌아보면 이어져 있던 흐름</h2>
+<p>강좌 전체를 관통했던 흐름을 정리해보면, 먼저 "이미지를 만들고(Yocto) → 보드에 접속하고(USB-Serial) → 개발 도구를 갖추는(SDK)" 기반 작업이 있었고, 이어서 "네트워크에 연결하는(WiFi)" 단계를 거쳐, 마지막으로 "실제 하드웨어를 움직이고(GPIO, 서보모터, RGB) → 소프트웨어와 연동하는(Node.js, OLED)" 응용 단계로 이어졌습니다. 이 순서는 실제 임베디드 프로젝트를 진행할 때도 그대로 적용되는 자연스러운 개발 흐름입니다.</p>
+<blockquote>
+<p>정확한 명령어나 설정값이 헷갈릴 때는 언제든 해당 회차의 영상을 다시 재생해서 확인해보세요.</p>
+</blockquote>
+<h2>다음 단계로 나아가기</h2>
+<p>이제는 이 강좌에서 다룬 요소들을 조합해보는 것을 추천합니다. 예를 들어 WiFi로 연결한 라즈베리파이에서 Node.js 웹 서버를 띄우고, 브라우저의 버튼 클릭으로 서보모터나 RGB 모듈을 원격 제어하는 "웹 기반 리모컨"을 만들어보거나, OLED 디스플레이에 현재 GPIO 상태나 센서 값을 실시간으로 표시하는 "미니 대시보드"를 구성해볼 수 있습니다. 이런 조합이 바로 여러분만의 첫 라즈베리파이 임베디드 프로젝트가 될 것입니다.</p>
+<p>수고 많으셨습니다. 이 강좌가 여러분의 임베디드 리눅스 시스템 학습에 좋은 출발점이 되었기를 바랍니다.</p></div></div></div>
+    <div class="nav-bar">
+      <button class="nav-btn" id="btn-prev" onclick="prevCard()">&#8249; 이전</button>
+      <span class="nav-counter" id="counter">1 / 11</span>
+      <button class="nav-btn nav-btn-next" id="btn-next" onclick="nextCard()">다음 &#8250;</button>
+    </div>
+  </main>
+</div>
+<script>
+var current = 0;
+var total = 0;
+
+function init() {
+  total = document.querySelectorAll('.card-panel').length;
+  showCard(0);
+}
+
+function showCard(n) {
+  if (n < 0 || n >= total) return;
+  document.querySelectorAll('.card-panel').forEach(function(el, i) {
+    el.style.display = i === n ? '' : 'none';
+  });
+  document.querySelectorAll('.toc-item[data-card-index]').forEach(function(el) {
+    el.classList.toggle('active', parseInt(el.dataset.cardIndex) === n);
+  });
+  document.getElementById('counter').textContent = (n + 1) + ' / ' + total;
+  document.getElementById('btn-prev').disabled = n === 0;
+  document.getElementById('btn-next').disabled = n === total - 1;
+  document.querySelector('.cards-container').scrollTop = 0;
+  current = n;
+}
+
+function prevCard() { showCard(current - 1); }
+function nextCard() { showCard(current + 1); }
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

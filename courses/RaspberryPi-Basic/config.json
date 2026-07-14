@@ -1,0 +1,118 @@
+{
+  "slug": "raspberrypi-basic",
+  "title": "라즈베리파이 기초",
+  "description": "Yocto 이미지 빌드부터 SDK 테스트, WiFi 설정, GPIO·서보모터·RGB 모듈 제어, 웹 서버 구축, OLED 디스플레이 제어까지 9가지 실습 영상으로 배우는 라즈베리파이 임베디드 리눅스 입문 강좌입니다.",
+  "author": {
+    "nickname": "Make Code",
+    "website": "https://www.youtube.com/@MakeCode"
+  },
+  "cards": [
+    "00-intro.mdx",
+    "01-yocto-video.json",
+    "02-usbserial-video.json",
+    "03-sdk-video.json",
+    "04-wifi-video.json",
+    "05-gpio-video.json",
+    "06-servo-video.json",
+    "07-rgb-video.json",
+    "08-nodejs-video.json",
+    "09-oled-video.json",
+    "10-outro.mdx"
+  ],
+  "toc": [
+    {
+      "type": "chapter",
+      "title": "강좌 소개",
+      "description": "강좌의 구성 방식과 전체 학습 흐름을 소개합니다.",
+      "filename": "00-intro.mdx"
+    },
+    {
+      "type": "chapter",
+      "title": "1장. 개발 환경 구축",
+      "description": "Yocto로 커스텀 리눅스 이미지를 빌드하고, USB 시리얼로 보드에 접속하고, SDK를 빌드·테스트하며 라즈베리파이 개발 환경을 갖춥니다.",
+      "children": [
+        {
+          "type": "section",
+          "title": "1.1 Yocto 이미지 빌드하기",
+          "description": "BitBake로 라즈베리파이용 커스텀 리눅스 이미지를 빌드하는 과정을 보여주는 유튜브 강의 영상입니다.",
+          "filename": "01-yocto-video.json"
+        },
+        {
+          "type": "section",
+          "title": "1.2 USB-Serial로 보드와 연결하기",
+          "description": "USB-시리얼 케이블로 PC와 라즈베리파이를 연결해 콘솔에 접속하는 방법을 보여주는 유튜브 강의 영상입니다.",
+          "filename": "02-usbserial-video.json"
+        },
+        {
+          "type": "section",
+          "title": "1.3 SDK 빌드와 테스트",
+          "description": "Yocto가 생성한 SDK를 설치하고 크로스 컴파일한 애플리케이션을 테스트하는 방법을 보여주는 유튜브 강의 영상입니다.",
+          "filename": "03-sdk-video.json"
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "title": "2장. 네트워크 설정",
+      "description": "라즈베리파이에서 WiFi 네트워크를 설정해 연결하는 방법을 보여주는 유튜브 강의 영상입니다.",
+      "filename": "04-wifi-video.json"
+    },
+    {
+      "type": "chapter",
+      "title": "3장. GPIO 하드웨어 제어",
+      "description": "wiringPi 라이브러리로 GPIO 핀, 서보모터, RGB 모듈을 제어하는 방법을 다룹니다.",
+      "children": [
+        {
+          "type": "section",
+          "title": "3.1 wiringPi로 GPIO 다루기",
+          "description": "wiringPi 라이브러리로 GPIO 핀을 제어하는 기본 방법을 보여주는 유튜브 강의 영상입니다.",
+          "filename": "05-gpio-video.json"
+        },
+        {
+          "type": "section",
+          "title": "3.2 서보모터 제어하기",
+          "description": "PWM을 이용해 서보모터의 각도를 제어하는 방법을 보여주는 유튜브 강의 영상입니다.",
+          "filename": "06-servo-video.json"
+        },
+        {
+          "type": "section",
+          "title": "3.3 RGB 모듈 제어하기",
+          "description": "PWM으로 RGB LED 모듈의 색상을 조합하는 방법을 보여주는 유튜브 강의 영상입니다.",
+          "filename": "07-rgb-video.json"
+        }
+      ]
+    },
+    {
+      "type": "chapter",
+      "title": "4장. 웹 서버 구축",
+      "description": "Node.js로 웹 서버를 구축해 브라우저와 라즈베리파이를 연동하는 방법을 보여주는 유튜브 강의 영상입니다.",
+      "filename": "08-nodejs-video.json"
+    },
+    {
+      "type": "chapter",
+      "title": "5장. 디스플레이 제어",
+      "description": "128x32 OLED 디스플레이 모듈에 텍스트/그래픽을 출력하는 방법을 보여주는 유튜브 강의 영상입니다.",
+      "filename": "09-oled-video.json"
+    },
+    {
+      "type": "chapter",
+      "title": "마무리",
+      "description": "9가지 실습에서 이어진 개발 흐름을 정리하고, 다음 단계로 나아갈 방향을 제안합니다.",
+      "filename": "10-outro.mdx"
+    }
+  ],
+  "checkpoints": [
+    {
+      "afterCard": "03-sdk-video.json",
+      "prompt": "Yocto 이미지 빌드, USB 시리얼 연결, SDK 빌드·테스트가 개발 흐름상 왜 이 순서로 진행되는지 학습자가 스스로 설명해보도록 유도하세요. 특히 네트워크 설정보다 시리얼 콘솔 접속을 먼저 다루는 이유를 짚어보게 하세요."
+    },
+    {
+      "afterCard": "07-rgb-video.json",
+      "prompt": "GPIO 디지털 제어(wiringPi)와 PWM 기반 제어(서보모터, RGB 모듈)의 차이를 학습자가 비교해서 설명하도록 유도하세요. 아두이노 등 다른 마이크로컨트롤러에서 경험이 있다면 유사점과 차이점도 물어보세요."
+    },
+    {
+      "afterCard": "09-oled-video.json",
+      "prompt": "Node.js 웹 서버와 OLED 디스플레이를 조합하면 어떤 프로젝트를 만들 수 있을지 학습자에게 자유롭게 아이디어를 이야기해보도록 유도하세요. 이 강좌에서 배운 9가지 단계 중 자신이 가장 다시 살펴보고 싶은 회차가 무엇인지도 물어보세요."
+    }
+  ]
+}

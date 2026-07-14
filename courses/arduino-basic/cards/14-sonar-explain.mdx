@@ -1,0 +1,52 @@
+# Chapter 02 | LESSON 2-2: 초음파 센서로 거리 재기
+
+이번 챕터부터는 아두이노가 세상을 "읽어들이는" 센서 입력을 다룹니다. 첫 주자는 초음파(Sonar) 센서로, 눈에 보이지 않는 초음파를 쏘고 그것이 물체에 부딪혀 돌아오는 시간을 측정해 거리를 계산하는 방식입니다. 박쥐가 초음파로 주변을 파악하는 원리와 비슷합니다.
+
+![초음파 센서 제어 강의 영상 썸네일](https://img.youtube.com/vi/NABW8qyPR7k/hqdefault.jpg)
+
+## 회로: Trig와 Echo 두 개의 핀
+
+초음파 센서(HC-SR04 등)는 Trig(발신)와 Echo(수신) 두 개의 신호 핀을 가지고 있습니다. 이번 예제에서는 Trig를 2번 핀(출력)에, Echo를 3번 핀(입력)에 연결합니다.
+
+## 코드로 살펴보기
+
+```arduino
+void setup()
+{
+    Serial.begin(9600);
+    pinMode(2, OUTPUT);
+    pinMode(3, INPUT);
+}
+
+void loop()
+{
+    int distance, cm;
+
+    digitalWrite(2, HIGH);
+    delayMicroseconds(10);
+    digitalWrite(2, LOW);
+
+    distance = pulseIn(3, HIGH);
+    cm = calDistance(distance);
+
+    Serial.print(cm);
+    Serial.println("cm");
+
+    delay(300);
+}
+
+int calDistance(int distance)
+{
+    return distance / 29 / 2;
+}
+```
+
+`Serial.begin(9600)`은 시리얼 모니터로 값을 출력하기 위한 통신 속도를 설정합니다. `loop()`에서는 먼저 Trig 핀(2번)을 아주 짧게(10마이크로초) HIGH로 만들어 초음파를 한 번 발사합니다. 그다음 `pulseIn(3, HIGH)`가 Echo 핀(3번)이 HIGH 상태를 유지하는 시간을, 즉 "초음파가 나갔다가 물체에 반사되어 돌아오기까지 걸린 시간"을 마이크로초 단위로 측정합니다.
+
+이 시간값을 그대로 쓰면 사람이 이해하기 어려우므로, `calDistance()` 함수가 소리의 속도를 이용해 센티미터 단위 거리로 변환합니다. `distance / 29 / 2`는 "소리가 1cm를 왕복하는 데 대략 29마이크로초가 걸리는데, 우리가 측정한 시간은 왕복 시간이니 2로 나눠 편도 거리로 바꾼다"는 계산식입니다.
+
+> 시리얼 모니터를 열어보면 물체를 센서 앞에서 가까이/멀리 움직일 때마다 cm 값이 실시간으로 바뀌는 것을 확인할 수 있습니다. 숫자로 거리를 확인하는 것은 이후 회피 센서, 트래킹 센서를 이해하는 데도 도움이 됩니다.
+
+## 왜 중요한가요?
+
+`pulseIn()`으로 시간을 측정해서 물리량(거리)으로 변환하는 방식은 초음파 센서만의 특별한 기법입니다. "센서 → 시간 측정 → 계산식으로 변환"이라는 흐름은 다른 정밀 센서를 다룰 때도 자주 만나게 되는 패턴이니 기억해두면 좋습니다.

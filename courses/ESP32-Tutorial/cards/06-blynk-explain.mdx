@@ -1,0 +1,51 @@
+# Chapter 03 | LESSON 3-2: Blynk로 4채널 릴레이 제어하는 코드 뜯어보기
+
+앞선 두 실습이 "센서/신호 값을 읽어오는" 방향이었다면, 이번에는 반대로 스마트폰 앱에서 인터넷을 통해 ESP32에 "명령을 내리는" 실습입니다. Blynk는 스마트폰 앱 화면에 버튼이나 슬라이더 같은 위젯을 올려두고, 이 위젯을 조작하면 그 명령이 클라우드를 거쳐 보드로 전달되는 IoT 서비스입니다.
+
+![Blynk 4채널 릴레이 제어 강의 영상 썸네일](https://img.youtube.com/vi/f7n_NQOsMRw/hqdefault.jpg)
+
+## 회로: 4채널 릴레이 모듈 연결하기
+
+이번 예제는 ESP32의 네 개 GPIO 핀을 4채널 릴레이 모듈의 각 채널 입력에 연결해서 사용합니다.
+
+```cpp
+#define ESP32_GPIO1 5
+#define ESP32_GPIO2 18
+#define ESP32_GPIO3 19
+#define ESP32_GPIO4 16
+```
+
+릴레이 모듈은 작은 신호(GPIO의 HIGH/LOW)로 큰 전력이 흐르는 전등, 모터, 콘센트 등의 회로를 켜고 끌 수 있게 해주는 스위치 부품입니다. 사용하는 릴레이 모듈에 따라 HIGH일 때 켜지는지 LOW일 때 켜지는지(active-low)가 다를 수 있으니, 실습 전 모듈의 사양을 확인해두는 것이 좋습니다.
+
+## 코드로 살펴보기
+
+```cpp
+#include <BlynkSimpleEsp32.h>
+
+const char auth[] = "********";
+const char ssid[] = "********";
+const char pass[] = "********";
+
+void setup() {
+    Blynk.begin(auth, ssid, pass);
+
+    pinMode(ESP32_GPIO1, OUTPUT);
+    pinMode(ESP32_GPIO2, OUTPUT);
+    pinMode(ESP32_GPIO3, OUTPUT);
+    pinMode(ESP32_GPIO4, OUTPUT);
+}
+
+void loop() {
+    Blynk.run();
+}
+```
+
+`Blynk.begin(auth, ssid, pass)`는 한 줄로 WiFi 연결과 Blynk 클라우드 서버 접속을 동시에 처리합니다. `ssid`와 `pass`는 앞선 실습과 마찬가지로 WiFi 정보이고, `auth`는 Blynk 앱에서 새 프로젝트를 만들 때 발급되는 고유한 인증 토큰으로, 이 보드를 자신의 Blynk 앱 프로젝트와 연결해주는 열쇠 역할을 합니다. 코드의 `"********"` 부분은 실제로는 각자 발급받은 값으로 바꿔야 합니다.
+
+`setup()`에서는 앞서 정의한 4개의 GPIO를 모두 `OUTPUT`으로 설정해 릴레이를 제어할 준비를 합니다. 이 예제 코드 자체에는 어떤 핀을 언제 켤지 정하는 로직이 보이지 않는데, 이는 Blynk 방식에서는 핀 제어 로직 대부분이 코드가 아니라 **Blynk 앱 화면의 위젯 설정**에서 이루어지기 때문입니다. 앱에서 버튼 위젯을 만들고 이 위젯을 `ESP32_GPIO1`~`4`에 해당하는 가상 핀(Virtual Pin)이나 실제 GPIO 핀에 연결해두면, 별도의 코드 없이도 버튼을 누르는 즉시 해당 핀의 상태가 바뀝니다.
+
+> `loop()`에 있는 `Blynk.run()`이 이 모든 통신을 담당합니다. 이 함수가 계속 반복 호출되면서 클라우드로부터 새 명령이 왔는지 확인하고, 명령이 있으면 대응하는 핀 상태를 갱신합니다. 이 함수를 호출하지 않으면 앱에서 아무리 버튼을 눌러도 보드는 반응하지 않습니다.
+
+## 왜 중요한가요?
+
+이번 실습은 "인터넷 저편의 사용자 입력이 실제 하드웨어를 움직인다"는 원격 제어의 기본 구조를 보여줍니다. `client.publish()`로 데이터를 내보내던 1장의 MQTT 방향과 정반대로, 이번에는 외부 명령을 받아들이는 흐름이라는 점을 비교해보면 IoT 통신의 양방향성을 이해하는 데 도움이 됩니다.

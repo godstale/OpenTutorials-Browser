@@ -1,0 +1,53 @@
+# Chapter 01 | LESSON 1-8: RGB LED로 색 표현하기
+
+RGB 센서(RGB LED 모듈)는 빨강(Red), 초록(Green), 파랑(Blue) 세 가지 색의 LED를 하나로 합쳐놓은 부품입니다. 세 색의 밝기를 각각 다르게 조절하면 빛의 3원색 조합 원리에 따라 사실상 대부분의 색을 표현할 수 있습니다.
+
+> 이 카드의 예제 코드는 원본 GitHub 저장소(`makepluscode/arduino-tutorial-basic`)에 해당 회차 소스가 공개되어 있지 않아, RGB LED의 일반적인 제어 방식을 바탕으로 강좌 제작자가 새로 작성했습니다. 실제 강의 영상 속 코드와 세부 구현이 다를 수 있습니다.
+
+![RGB 센서 제어 강의 영상 썸네일](https://img.youtube.com/vi/2gaMdQOIXTg/hqdefault.jpg)
+
+## 회로: PWM 핀 3개가 필요합니다
+
+RGB LED는 R, G, B 각각의 핀을 PWM을 지원하는 디지털 핀(우노 기준 물결무늬 `~` 표시가 있는 3, 5, 6, 9, 10, 11번 핀)에 연결해야 밝기를 세밀하게 조절할 수 있습니다. 이번 예제에서는 9, 10, 11번 핀을 각각 R, G, B에 연결했다고 가정합니다.
+
+## 코드로 살펴보기
+
+```arduino
+int redPin = 9;
+int greenPin = 10;
+int bluePin = 11;
+
+void setup()
+{
+    pinMode(redPin, OUTPUT);
+    pinMode(greenPin, OUTPUT);
+    pinMode(bluePin, OUTPUT);
+}
+
+void loop()
+{
+    // 빨강
+    analogWrite(redPin, 255);
+    analogWrite(greenPin, 0);
+    analogWrite(bluePin, 0);
+    delay(1000);
+
+    // 초록
+    analogWrite(redPin, 0);
+    analogWrite(greenPin, 255);
+    analogWrite(bluePin, 0);
+    delay(1000);
+
+    // 파랑
+    analogWrite(redPin, 0);
+    analogWrite(greenPin, 0);
+    analogWrite(bluePin, 255);
+    delay(1000);
+}
+```
+
+`analogWrite()`는 0~255 사이의 값을 받아 PWM 방식으로 해당 핀의 밝기를 조절합니다. 예제에서는 세 가지 색을 1초 간격으로 번갈아 켜도록 만들었는데, 세 핀의 값을 동시에 다른 비율로 섞으면(예: `analogWrite(redPin, 128); analogWrite(bluePin, 128);`) 보라색처럼 혼합된 색도 만들어낼 수 있습니다.
+
+## 왜 중요한가요?
+
+앞서 배운 `digitalWrite`가 "켜짐/꺼짐"만 다뤘다면, `analogWrite`는 "얼마나 밝게 켤 것인가"를 다룹니다. 이 개념은 이후 라이트 컵 응용 실습에서 LED 밝기를 부드럽게 조절할 때 다시 등장하므로 잘 기억해두면 좋습니다.
