@@ -10,8 +10,5 @@ supabase/
 # tools 폴더
 tools/
 
-# AI Agent 지침 파일
-AGENTS.md
-
 # 임시 폴더
 temp/
