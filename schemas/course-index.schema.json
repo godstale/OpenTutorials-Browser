@@ -75,6 +75,10 @@
             "type": "boolean",
             "description": "공개 및 노출 여부"
           },
+          "license": {
+            "type": "string",
+            "description": "강좌 콘텐츠의 라이선스 정보 (예: CC BY-SA 4.0, MIT, all-rights-reserved 등)"
+          },
           "toc": {
             "type": "array",
             "items": {

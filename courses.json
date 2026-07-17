@@ -1,7 +1,7 @@
 {
   "$schema": "./schemas/course-index.schema.json",
   "version": "1.0.0",
-  "lastUpdated": "2026-07-17T09:59:20.089653Z",
+  "lastUpdated": "2026-07-17T10:11:32.924230Z",
   "courses": [
     {
       "slug": "iot-communication",
@@ -89,7 +89,8 @@
           "title": "Part 13: 홈 오토메이션 장치 만들기 (433MHz RF 통신)",
           "description": "HC-11 433MHz RF 모듈로 N:N 무선 네트워크를 구성하여 온습도 측정기, 공기질 측정기, 홈 서버 3대가 협력하는 홈 오토메이션 시스템을 만듭니다."
         }
-      ]
+      ],
+      "license": "CC-BY-NC-4.0"
     },
     {
       "slug": "arduino-basic",
@@ -533,7 +534,8 @@
           "description": "20가지 실습에서 반복된 핵심 패턴을 정리하고, 다음 단계로 나아갈 방향을 제안합니다.",
           "filename": "41-outro.mdx"
         }
-      ]
+      ],
+      "license": "all-rights-reserved"
     },
     {
       "slug": "esp32-tutorial",
@@ -645,7 +647,8 @@
           "description": "네 가지 실습에서 반복된 핵심 패턴을 정리하고, 다음 단계로 나아갈 방향을 제안합니다.",
           "filename": "09-outro.mdx"
         }
-      ]
+      ],
+      "license": "all-rights-reserved"
     },
     {
       "slug": "raspberrypi-basic",
@@ -749,7 +752,8 @@
           "description": "9가지 실습에서 이어진 개발 흐름을 정리하고, 다음 단계로 나아갈 방향을 제안합니다.",
           "filename": "10-outro.mdx"
         }
-      ]
+      ],
+      "license": "all-rights-reserved"
     }
   ]
 }

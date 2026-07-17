@@ -38,6 +38,7 @@ AI Agent는 GitHub 저장소에 코드를 커밋하고 반영할 때 다음 규�
 2. **`courses.json` 업데이트**:
    - `courses.json` 내 `courses` 배열에 해당 강좌 정보를 규격에 맞춰 삽입합니다.
    - 각 강좌의 `config.json` 내 `toc`(목차) 데이터를 추출하여 `courses.json` 내 해당 강좌 객체의 `toc` 필드에 임베딩합니다. (만약 개 개별 config.json이 없고 package-manifest.json 하위에 여러 서브 강좌가 정의된 패키지 강좌인 경우, sub-courses 정보를 기반으로 `toc` 항목들을 자동 생성해 임베딩합니다.)
+   - 각 강좌의 `package-manifest.json` 이나 `config.json` 내에 `license` 정보가 기재되어 있다면, `courses.json`의 해당 강좌 객체에도 `license` 필드로 포함시켜야 합니다.
    - `lastUpdated` 필드를 현재 시간(ISO 8601 UTC 포맷)으로 갱신합니다.
 3. **통합 유효성 검증**:
    - 신규 추가된 항목을 포함하여 전체 `courses.json` 파일이 JSON 스키마 규격을 충족하는지 검증합니다.
@@ -69,6 +70,9 @@ AI Agent는 변경사항을 커밋하거나 PR을 완료하기 전에 다음 항
 
 ### [B5] TOC 임베딩 준수
 - 각 강좌의 목차 정보(`toc`)가 `courses.json` 내부에 올바르게 주입되어 있어야 하며, `schemas/course-index.schema.json` 규격에 완벽히 부합해야 합니다.
+
+### [B6] 라이선스(license) 정보 포함 준수
+- 강좌 패키지 매니페스트(`package-manifest.json`) 또는 설정 파일(`config.json`)에 `license` 정보가 존재하는 경우, `courses.json` 내 강좌 정보에 `license` 필드가 반드시 포함되어야 합니다.
 
 ---
 

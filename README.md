@@ -1,4 +1,4 @@
-# OpenTutorials-Browser (v0.3.1)
+# OpenTutorials-Browser (v0.3.2)
 
 OpenTutorials 앱에서 다양한 강좌 번들(.zip)을 검색하고 다운로드할 수 있도록 지원하는 공식 강좌 브라우저 및 아카이브 저장소입니다.
 
@@ -19,7 +19,7 @@ OpenTutorials 클라이언트 앱은 본 저장소의 리소스를 허브로 삼
 * **통합 인덱스 URL**:  
   `https://raw.githubusercontent.com/godstale/OpenTutorials-Browser/main/courses.json`
 * **검색 활용 데이터**:  
-  클라이언트는 `courses.json`의 `courses[]` 배열 내에 있는 `slug`, `title`, `description`, `category`, `tags` 등의 필드를 바탕으로 사용자에게 검색 및 필터링 기능을 제공합니다.
+  클라이언트는 `courses.json`의 `courses[]` 배열 내에 있는 `slug`, `title`, `description`, `category`, `tags`, `license` 등의 필드를 바탕으로 사용자에게 검색 및 필터링 기능을 제공합니다.
 
 ### 2. 강좌 다운로드 (Download)
 사용자가 특정 강좌를 선택하여 다운로드를 요청하면, 클라이언트 앱은 해당 강좌 정보의 `downloadUrl`을 참조하여 압축된 번들 파일(`.zip`)을 다운로드합니다.
