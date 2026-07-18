@@ -37,6 +37,59 @@ OpenTutorials 클라이언트 앱은 본 저장소의 리소스를 허브로 삼
 
 ---
 
+## 강좌 등록 및 배포 프로세스 (Course Registration Process)
+
+새로운 강좌를 플랫폼에 등록하고 브라우저를 통해 배포하고자 하는 튜터 및 기여자는 아래 프로세스에 따라 강좌 번들 파일을 등록할 수 있습니다.
+
+### 1단계: 강좌 번들 파일 (.zip) 준비
+먼저 OpenTutorials 규격에 맞는 강좌 번들 파일을 설계하고 제작해야 합니다.
+1. **매니페스트 작성**: 번들 ZIP 파일의 루트 디렉토리에는 반드시 해당 강좌의 메타데이터를 담은 [package-manifest.json](file:///C:/Workspace/Projects/OpenTutorials-Browser/courses/arduino-basic/package-manifest.json) 파일이 존재해야 합니다.
+2. **목차(TOC) 및 라이선스 구성**:
+   - **일반 강좌**: 강좌 내 카드 순서 및 목차 정보가 담긴 `config.json`을 ZIP 내에 포함하거나, 로컬 강좌 폴더에 동봉합니다.
+   - **패키지 강좌 (서브 강좌 묶음)**: `package-manifest.json` 내에 `courses` 배열을 정의하여 하위 강좌 정보들을 명시하면, 빌드 도구가 이를 바탕으로 TOC(목차) 항목들을 자동 생성해 임베딩합니다.
+3. **압축**: 모든 강의 리소스와 매니페스트가 포함된 폴더를 ZIP 포맷으로 압축합니다.
+
+### 2단계: 강좌 등록 (방법 선택)
+
+#### 방법 A: Pull Request (PR) 및 Issue 제출 (기여자 권장)
+기여자가 GitHub 환경에서 강좌 번들 파일을 직접 올리거나 외부 URL을 연동하여 제출하고, 저장소 관리자의 검토를 거쳐 병합하는 표준 오픈소스 기여 프로세스입니다.
+
+1. **GitHub Issue 작성 (강좌 심사 및 검토 요청)**:
+   - 본 저장소의 **Issues** 탭에서 **강좌 등록 신청 (Course Registration Request)** 템플릿([course_registration.md](file:///C:/Workspace/Projects/OpenTutorials-Browser/.github/ISSUE_TEMPLATE/course_registration.md))을 선택하여 새로운 이슈를 생성합니다.
+   - 강좌의 기획 의도, 상세 커리큘럼 요약, 제작 목적 등을 상세히 작성해 주시면 관리자의 검토 시간을 크게 단축할 수 있습니다.
+2. **Pull Request (PR) 생성**:
+   - 본 저장소를 포크(Fork)한 뒤 아래 둘 중 한 가지 방식으로 변경 사항을 커밋하고 PR을 생성합니다.
+     - **방식 1 (원격 연동)**: [courses.json](file:///C:/Workspace/Projects/OpenTutorials-Browser/courses.json)에 기여하고자 하는 강좌 메타데이터를 추가하고, `downloadUrl`에 원격에 업로드해 둔 ZIP 파일 주소를 기재합니다.
+     - **방식 2 (저장소 직접 등록)**: 포크한 저장소에 직접 `courses/<slug>/` 디렉토리를 만들어 `<slug>.zip` 파일과 `package-manifest.json`을 추가한 후, [courses.json](file:///C:/Workspace/Projects/OpenTutorials-Browser/courses.json)의 `downloadUrl`을 `courses/<slug>/<slug>.zip`으로 추가합니다.
+   - 생성한 PR의 URL 또는 번호를 이전에 열어둔 **Issue**에 추가로 기재하여 서로 연동해 둡니다.
+3. **자동 검증 및 관리자 승인 (Review & Merge)**:
+   - PR이 접수되면 GitHub Actions 워크플로우를 통해 [validate_pr_contrib.py](file:///C:/Workspace/Projects/OpenTutorials-Browser/tools/validate_pr_contrib.py) 검증 스크립트가 실행되어, 제공된 강좌 ZIP 파일의 구조 및 무결성을 자동으로 체크합니다.
+   - 관리자는 제출된 **Issue**의 상세 정보와 PR의 자동 검증 결과를 종합적으로 검토하여 PR을 승인하고 **Merge**합니다.
+   - PR이 머지(Merge)되면, 자동 프로모션 도구([promote_courses.py](file:///C:/Workspace/Projects/OpenTutorials-Browser/tools/promote_courses.py))에 의해 모든 자산이 공식 CDN 호스팅 경로로 자동 빌드 및 갱신되어 배포가 완료됩니다.
+
+#### 방법 B: 로컬 직접 배포 (저장소 관리자 전용)
+저장소의 쓰기 권한을 가진 관리자가 검토 없이 직접 배포 자산을 즉시 반영할 때 사용합니다.
+
+1. **폴더 및 파일 배치**:
+   - `courses/` 디렉토리 하위에 강좌 슬러그와 매칭되는 `courses/<slug>/` 디렉토리를 생성합니다.
+   - 해당 디렉토리 내에 강좌 번들 ZIP 파일(`<slug>.zip`)과 [package-manifest.json](file:///C:/Workspace/Projects/OpenTutorials-Browser/courses/arduino-basic/package-manifest.json) 파일을 수동으로 배치합니다. (필요 시 `config.json`이나 `thumbnail.png`도 함께 배치)
+2. **`courses.json` 기본 정보 추가**:
+   - [courses.json](file:///C:/Workspace/Projects/OpenTutorials-Browser/courses.json) 내 `courses` 배열에 신규 강좌 메타데이터를 추가하고, `downloadUrl`을 `courses/<slug>/<slug>.zip` 형태로 지정합니다.
+3. **인덱스 및 TOC 빌드 스크립트 실행**:
+   - 터미널에서 아래 빌드 스크립트를 실행하여 강좌 번들 내부의 설정 정보(TOC, License 등)를 [courses.json](file:///C:/Workspace/Projects/OpenTutorials-Browser/courses.json)에 자동으로 주입하고 최신화합니다:
+     ```powershell
+     python tools/rebuild_courses_json.py
+     ```
+4. **유효성 검증**:
+   - 아래 검증 스크립트를 실행하여 스키마 준수 여부 및 리소스 도달 가능성(Link Broken Check)을 테스트합니다:
+     ```powershell
+     python tools/validate_index.py
+     ```
+5. **커밋 및 푸시**:
+   - 모든 검증을 통과하면 변경된 [courses.json](file:///C:/Workspace/Projects/OpenTutorials-Browser/courses.json)과 `courses/` 폴더 내 파일들을 커밋하고 `main` 브랜치에 푸시합니다.
+
+---
+
 ## 디렉토리 구조
 ```text
 OpenTutorials-Browser/
