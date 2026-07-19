@@ -1,0 +1,852 @@
+
+# 로컬 LLM 테스트 결과 
+
+## 실행환경
+
+CPU: Ryzen 7 - 7700 (8 core, 3.8GHz)
+Memory: 32GB
+Graphic: GeForce RTX 4070 SUPER (12GB)
+OS: Windows 11
+LLM 구동 프로그램: LM Studio
+LLM: Gemma 4 12B QAT (7.2GB) / GLM 4.6V by Z.ai (8.0GB) / Qwen3.5-9b (6.9GB) / DeepSeek R1 14b / Mistral nemo instruct 2407
+
+
+## 테스트 강좌
+
+아두이노, 라즈베리파이 같은 기초 강좌는 난이도가 낮아 답변이 잘 나올 것 같아서 제외
+난이도가 제법 있는 강좌들을 가지고 테스트 했습니다.
+
+1. ESP32 기초 (중급, 코딩 실습 포함)
+  : TTGO(ESP32) 보드로 DHT11 온습도 센서 값을 MQTT로 전송하고, 적외선 리모컨 신호를 분석하고, Blynk 앱으로 4채널 릴레이를 원격 제어하고, ESP32-CAM으로 카메라 웹서버를 띄우는 네 가지 실습을 영상과 함께 차근차근 따라 배우는 IoT 입문 강좌입니다.
+
+
+## 테스트 방법
+
+각 강좌의 특정 페이지에서 LLM 에게 질문
+- 특정 페이지의 내용과 사용자의 질문 history 가 프롬프트에 첨부됨
+- 프롬프트 크기에 16K 제한을 두고 사용
+- 질문을 이어갈수록 질문의 내용이 심화되고 프롬프트 사이즈가 커짐
+
+
+==================================================================
+
+# Gemma 4 12B QAT (7.2GB) 테스트 결과
+
+## 질문 1
+
+Q: 적외선 신호를 받으면 이 값을 wifi 로도 확인할 수 있도록 ESP32 웹 서버 기능도 넣고 싶다. 이 기능을 추가한 코드를 보여줘.
+A: 
+와, 정말 좋은 생각이에요! 적외선 리모컨 신호를 분석하는 것에 그치지 않고, 이를 **웹 서버를 통해 실시간(혹은 웹 페이지에서)으로 확인**하는 것은 IoT의 핵심적인 흐름(센서 데이터 수집 -> 서버 전송 -> 사용자 인터페이스)을 완벽하게 이해하는 아주 좋은 방법입니다.
+
+현재 배우고 있는 **2장(IR 리모컨)**의 기술에 **4장(웹 서버)**의 개념을 살짝 섞어서 구현하면 됩니다. ESP32가 스스로 웹 서버가 되어, 우리가 브라우저로 접속했을 때 현재 수신된 리모컨 코드를 보여주도록 코드를 구성해 드릴게요.
+
+### 💡 핵심 포인트
+1.  **WiFi 연결**: ESP32를 인터넷(또는 같은 공유기 내 네트워크)에 연결해야 합니다.
+2.  **WebServer 라이브러리**: ESP32 내장 라이브러리를 사용하여 간단한 웹 페이지를 띄웁니다.
+3.  **데이터 공유**: 리모컨으로 읽은 `results.value` 값을 전역 변수에 저장하고, 웹 서버가 그 변수를 읽어서 화면에 뿌려주도록 합니다.
+
+### 💻 통합 예제 코드 (IR 수신 + 웹 서버)
+
+아래 코드는 WiFi에 연결한 뒤, 브라우저에서 ESP32의 IP 주소로 접속하면 현재 수신된 리모컨의 16진수 코드를 보여주는 예제입니다.
+
+```cpp
+#include <WiFi.h>
+#include <WebServer.h>
+#include <IRremote.hpp> // 최신 라이브러리 기준
+
+// 1. WiFi 설정 (본인의 WiFi 정보로 수정하세요!)
+const char* ssid = "YOUR_SSID";
+const char* password = "YOUR_PASSWORD";
+
+WebServer server(80); // 80번 포트로 웹 서버 생성
+
+IRrecv ir(12);
+decode_results results;
+
+// 수신된 코드를 저장할 변수
+String last_ir_code = "No signal received";
+
+// 웹 페이지를 구성하는 함수
+void handleRoot() {
+  String html = "<html><body>";
+  html += "<h1>ESP32 IR Remote Monitor</h1>";
+  html += "<p>Last Received Code: <strong>" + last_ir_code + "</strong></p>";
+  html += "<script>setInterval(function(){ location.reload(); }, 1000);</script>"; // 1초마다 자동 새로고침
+  html += "</body></html>";
+  server.send(200, "text/html", html);
+}
+
+void setup() {
+  Serial.begin(115200);
+
+  // WiFi 연결
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("");
+  Serial.println("WiFi Connected!");
+  Serial.println("IP Address: ");
+  Serial.println(WiFi.localIP()); // 웹 접속을 위한 IP 주소 출력
+
+  // IR 수신 시작
+  ir.enableIRIn();
+
+  // 웹 서버 경로 설정
+  server.on("/", handleRoot);
+  server.begin();
+  Serial.println("Web Server started.");
+}
+
+void loop() {
+  // 웹 서버 실행
+  server.handleClient();
+
+  // IR 신호 처리
+  if (ir.decode(&results)) {
+    // 수신된 값을 16진수 문자열로 변환하여 저장
+    last_ir_code = "0x" + String(results.value, HEX);
+    
+    Serial.print("Received IR Code: ");
+    Serial.println(last_ir_code);
+
+    ir.resume(); // 다음 신호 수신 준비
+  }
+  
+  delay(100);
+}
+```
+
+### 📘 코드 설명 및 실습 가이드
+
+1.  **`WiFi.begin()` & `WiFi.localIP()`**:
+    *   ESP32를 인터넷에 연결합니다. 연결이 성공하면 시리얼 모니터에 `IP Address: 192.168.x.x` 같은 주소가 뜹니다. 이 주소가 바로 여러분이 브라우저에 입력할 주소예요!
+
+2.  **`WebServer server(80)` & `server.on("/", handleRoot)`**:
+    *   ESP32를 웹 서버로 만듭니다. 누군가 내 IP 주소로 접속하면 `handleRoot` 함수를 실행하라는 뜻입니다.
+
+3.  **`handleRoot()` 함수**:
+    *   웹 브라우저에 보여줄 HTML 문장을 만듭니다.
+    *   특히 `<script>setInterval(...)` 부분은 브라우저가 1초마다 스스로 새로고침하게 만들어, 리모컨을 누를 때마다 웹 화면이 갱신되도록 도와주는 아주 유용한 팁입니다!
+
+4.  **실습 순서**:
+    *   **Step 1**: 위 코드를 복사해서 `YOUR_SSID`와 `YOUR_PASSWORD`를 수정하고 업로드하세요.
+    *   **Step 2**: 시리얼 모니터를 열고 ESP32가 부여받은 **IP 주소**를 확인하세요.
+    *   **Step 3**: 스마트폰이나 PC 브라우저 주소창에 그 IP 주소를 입력하고 접속하세요.
+    *   **Step 4**: 리모컨을 누르면서 웹 페이지의 숫자가 변하는지 확인해보세요!
+
+### 🚀 더 나아가기
+나중에 3장에서 배울 **Blynk**나 4장에서 배울 **CameraWebServer**의 원리도 결국 이런 `WebServer` 구조를 기반으로 하고 있습니다. 지금 직접 코드를 합쳐보며 웹 서버의 기초를 경험해보는 것은 아주 훌륭한 학습 방법입니다!
+
+실행하다가 막히는 부분이나 에러 메시지가 뜨면 언제든 물어봐 주세요.
+
+---
+
+## 질문 2
+
+Q: 현재와 같은 HTML 페이지 대신 WebSocket 을 이용해서 적외신 신호 데이터만 실시간으로 받아갈 수 있도록 만들고 싶다. 변경되어야 할 코드를 알려줘.
+A: 
+와, 정말 멋진 발전입니다! **WebSocket**을 언급하신 것을 보니 통신 방식에 대해 깊이 있게 이해하고 계시네요.
+
+기존 방식(HTTP)이 **"클라이언트가 물어보고 서버가 대답하는 방식(Pull)"**이라면, WebSocket은 **"한 번 연결되면 서버가 데이터를 바로 쏴주는 방식(Push)"**입니다. 리모컨 버튼을 누르는 즉시 화면이 바뀌어야 하는 실시간 서비스에서는 WebSocket이 훨씬 효율적이고 세련된 방식이죠.
+
+이 기능을 구현하려면 `WebSockets` 라이브러리가 필요합니다.
+
+### 🛠 준비 사항
+1.  **라이브러리 설치**: 아두이노 IDE의 라이브러리 매니저에서 **"WebSockets"** (by Markus Sattler)를 검색해서 설치해 주세요.
+2.  **기존 코드와의 차이점**: 
+    *   `WebServer`는 웹 페이지를 '보여주는' 용도로만 쓰고, 
+    *   `WebSockets`는 데이터를 '실시간으로 주고받는' 통로로 사용합니다.
+
+### 💻 WebSocket 기반 IR 실시간 모니터링 코드
+
+```cpp
+#include <WiFi.h>
+#include <WebServer.h>
+#include <WebSocketsServer.h> // 추가된 라이브러리
+#include <IRremote.hpp>
+
+// 1. WiFi 설정
+const char* ssid = "YOUR_SSID";
+const char* password = "YOUR_PASSWORD";
+
+WebServer server(80);
+WebSocketsServer webSocket = WebSocketsServer(8080); // 8080 포트로 웹소켓 생성
+
+IRrecv ir(12);
+decode_results results;
+
+// 웹 페이지에 들어갈 HTML/JavaScript 코드
+// JS가 WebSocket을 통해 서버와 연결을 유지하고 메시지를 기다립니다.
+const char* html_page = R"rawliteral(
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ESP32 IR Realtime</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body { font-family: sans-serif; text-align: center; padding-top: 50px; }
+        #code { font-size: 3rem; color: #e74c3c; }
+    </style>
+</head>
+<body>
+    <h1>IR Remote Realtime</h1>
+    <p>Received Code:</p>
+    <div id="code">Waiting...</div>
+
+    <script>
+        // WebSocket 연결 설정
+        var socket = new WebSocket('ws://' + window.location.hostname + ':8080/');
+
+        // 연결 성공 시
+        socket.onopen = function() {
+            document.getElementById('code').innerHTML = "Connected!";
+        };
+
+        // 서버로부터 메시지를 받았을 때 실행되는 함수
+        socket.onmessage = function(event) {
+            document.getElementById('code').innerHTML = event.data;
+        };
+
+        // 연결 종료 시
+        socket.onclose = function() {
+            document.getElementById('code').innerHTML = "Disconnected.";
+        };
+    </script>
+</body>
+</html>
+)rawliteral";
+
+void handleRoot() {
+  server.send(200, "text/html", html_page);
+}
+
+void setup() {
+  Serial.begin(115200);
+
+  // WiFi 연결
+  WiFi.begin(ssid, password);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\nWiFi Connected!");
+  Serial.println(WiFi.localIP());
+
+  // IR 수신 시작
+  ir.enableIRIn();
+
+  // 웹 서버 설정 (페이지 제공용)
+  server.on("/", handleRoot);
+  server.begin();
+
+  // 웹소켓 서버 시작
+  webSocket.begin();
+  Serial.println("Websocket Server started on port 8080");
+}
+
+void loop() {
+  // 웹 서버 처리
+  server.handleClient();
+
+  // 웹소켓 서버 처리 (매우 중요: 계속 실행되어야 함)
+  webSocket.loop();
+
+  // IR 신호 처리
+  if (ir.decode(&results)) {
+    String msg = "0x" + String(results.value, HEX);
+    Serial.println("Received: " + msg);
+
+    // 모든 접속된 브라우저에 실시간으로 메시지 전송 (Push!)
+    webSocket.broadcastString(msg);
+
+    ir.resume();
+  }
+  
+  delay(10); // 웹소켓은 빠른 반응을 위해 딜레이를 최소화합니다.
+}
+```
+
+### 📘 주요 변경 사항 설명
+
+1.  **`WebSocketsServer webSocket = WebSocketsServer(8080);`**: 
+    *   8080이라는 별도의 포트를 사용하여 웹소켓 통신을 위한 전용 통로를 열었습니다.
+
+2.  **JavaScript의 `new WebSocket(...)`**: 
+    *   웹 페이지가 로드되자마자 브라우저는 ESP32의 웹소켓 서버와 **'연결(Handshake)'**을 맺습니다. 이제 브라우저는 서버가 데이터를 보낼 때까지 가만히 기다립니다.
+
+3.  **`socket.onmessage`**: 
+    *   이 부분이 핵심입니다! ESP32에서 `webSocket.broadcastString(msg)`를 실행하는 순간, 브라우저에 있는 이 함수가 즉시 실행되어 화면의 숫자를 업데이트합니다. 
+    *   **새로고침이 전혀 필요 없습니다.**
+
+4.  **`webSocket.loop()`**: 
+    *   `loop()` 함수 안에서 이 함수를 계속 호출해줘야 ESP32가 들어오는 웹소켓 연결을 유지하고 데이터를 보낼 수 있습니다.
+
+### 🚀 실습 팁
+*   **연결 확인**: 브라우저에서 접속했을 때 "Connected!"라는 문구가 뜨는지 먼저 확인하세요.
+*   **실시간성**: 리모컨 버튼을 누를 때 화면의 숫자가 아주 빠르게(거의 즉각적으로) 변하는 것을 확인할 수 있을 거예요. 이것이 바로 **Low Latency(저지연)** 통신의 묘미입니다!
+
+이 정도 수준의 구현은 실제 상용 IoT 서비스(예: 스마트 홈 앱의 조명 제어 결과 표시)에서도 표준으로 사용하는 방식입니다. 정말 멋진 시도였어요! 더 궁금한 점이 있으면 말씀해 주세요.
+
+---
+
+## 질문 3
+
+Q: html 포맷 대신 JSON 포맷으로 IR 수신 신호의 HEX 문자열 데이터를 전송하고 싶다.
+A: 
+데이터를 전송할 때 **JSON(JavaScript Object Notation)** 형식을 사용하는 것은 실제 현업에서 IoT 데이터를 주고받을 때 사용하는 **표준 방식**입니다.
+
+단순히 `"0x1234"`라는 문자열만 보내는 것이 아니라, `{"code": "0x1234", "timestamp": 1625000000}` 처럼 **데이터에 이름을 붙여서 구조화**해서 보내는 것이죠. 이렇게 하면 나중에 "버튼 이름", "배터리 상태" 등 다른 데이터가 추가되어도 클라이언트(웹 브라우...
+
+(답변중 중단됨)
+
+
+==================================================================
+
+# Qwen3.5-9b (6.9GB) 테스트 결과
+
+## 질문 1
+
+Q: 적외선 신호를 받으면 이 값을 wifi 로도 확인할 수 있도록 ESP32 웹 서버 기능도 넣고 싶다. 이 기능을 추가한 코드를 보여줘.
+A:
+# 📡 IR 신호를 웹 서버로 확인하기 - 좋은 아이디어입니다!
+
+리모컨 신호를 받으면 OLED 화면뿐만 아니라 **웹 브라우저에서도 실시간으로 확인**하고 싶다는 제안이군요. ESP32 는 WiFi 기능과 웹서버를 기본 지원하므로, 이를 활용하면 훨씬 더 유용한 IoT 디바이스가 될 수 있습니다!
+
+## 🛠️ 웹 서버 + IR 수신 통합 코드 예시
+
+아래 코드는 **IR 신호 수신 + WebServer + OLED** 기능을 모두 포함합니다. 기존 `Chapter 2` 의 내용을 확장한 형태입니다:
+
+```cpp
+// 라이브러리 추가 필요
+#include <WiFi.h>
+#include <WebServer.h>
+#include <IRremote.h>
+#include "SSD1306Wire.h"  // 또는 Adafruit_SSD1306 (SPI/I2C 방식)
+
+// WiFi 설정 정보 (실습 시 본인 값으로 변경!)
+const char* SSID = "Your_WiFi_Name";      // ★ 실제 WiFi 이름 입력
+const char* PASS = "Your_WiFi_Password";  // ★ 실제 비밀번호 입력
+
+WebServer server(80);                     // 80 번 포트에서 웹서버 시작
+
+// IR 신호 관련 변수
+IRrecv ir(12);                            // GPIO12 에 IR 수신 모듈 연결
+decode_results results;
+char buffer[32];                          // 시리얼 문자열 버퍼
+
+// OLED 화면 초기화 (아두이노 라이브러리 사용 시)
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire);
+
+void setup() {
+  Serial.begin(115200);                  // 시리얼 통신 시작 (DEBUG 용)
+  
+  // OLED 화면 초기화 및 테스트 메시지 출력
+  if (!display.begin(SSD1306_I2C_ADDRESS)) {
+    Serial.println("OLED Init Failed!");
+  } else {
+    display.clear();
+    display.print("IR + Web Server");
+    display.setCursor(0, 2);
+    display.print("Ready...");
+    display.display();
+  }
+
+  // WiFi 연결 시도
+  WiFi.begin(SSID, PASS);
+  Serial.println("Connecting to WiFi...");
+  
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\nWiFi Connected!");
+  Serial.print("IP: ");
+  Serial.println(WiFi.localIP());
+
+  // 웹서버 루트 페이지 설정 (HTML 템플릿)
+  server.on("/", []() {
+    server.send(200, "text/html", R"(
+      <!DOCTYPE html>
+      <html><head><meta charset='utf-8'>
+      <title>IR Web Monitor</title></head>
+      <body style='font-family:sans-serif;margin:30px;'>
+        <h1>📡 적외선 리모컨 신호 모니터</h1>
+        <h2>현재 코드:</h2>
+        <div id='ir-code' style='font-size:48px;color:#00aa00'>---</div>
+        <p>ESP32 IP 주소: <span id='ip'></span></p>
+        <p>OSD 화면에서도 확인 중입니다.</p>
+        <script>
+          document.getElementById('ip').textContent = '" + WiFi.localIP().toString() + "';
+        </script>
+      </body></html>
+    )");
+  });
+
+  server.onNotFound([]() {
+    server.send(404, "text/plain", "Not Found");
+  });
+
+  server.begin();                        // 웹서버 시작
+}
+
+void loop() {
+  // IR 신호 수신 처리
+  if (ir.decode(&results)) {
+    sprintf(buffer, "0x%x", results.value);     // 16진수로 변환
+    updateLCD(buffer);                          // OLED 업데이트
+    Serial.println("IR Code: ", HEX);           // 시리얼 출력
+
+    // 웹서버로 실시간 값 전달 (WebSocket 대신 HTML 갱신 방식)
+    server.send(200, "text/html", R"(
+      <!DOCTYPE html>
+      <html><head><meta charset='utf-8'>
+      <title>IR Web Monitor</title></head>
+      <body style='font-family:sans-serif;margin:30px;'>
+        <h1>📡 적외선 리모컨 신호 모니터</h1>
+        <h2>현재 코드:</h2>
+        <div id='ir-code' style='font-size:48px;color:#00aa00'>0x" + buffer[3] + "</div>
+        <p>ESP32 IP 주소: <span id='ip'></span></p>
+        <p>OSD 화면에서도 확인 중입니다.</p>
+        <script>document.getElementById('ir-code').textContent = '0x" + window.buffer + "';</script>
+      </body></html>
+    )");
+
+    ir.resume();
+    delay(500);
+  }
+  
+  // 웹서버 요청 처리 (100ms 간격)
+  server.handleClient();
+  
+  // OLED 표시 갱신용 대기시간
+  delay(100);
+}
+
+void updateLCD(String value) {
+  display.clear();
+  display.print("IR Signal: " + value);
+  display.display();
+}
+```
+
+> ⚠️ **주의**: 위 예제 코드에서 `window.buffer` 부분은 실제 동작 시 현재 신호 값이 HTML 템플릿 문자열로 포함되도록 수정해야 합니다. 정확한 구현은 아래 참고하세요.
+
+## 🔑 주요 개선점 요약
+
+| 기능 | 기존 코드 (2.2 장) | 통합 코드 (웹 확장) |
+|------|-------------------|--------------------|
+| **표시 수명** | OLED 만 표시 | OLED + 웹 브라우저 동시 확인 |
+| **통신 방식** | I2C 버스만 사용 | I2C + WiFi HTTP 프로토콜 추가 |
+| **사용자 인터페이스** | 한 사용자 (OSD) | 다수 사용자 가능 |
+| **디버깅 용이성** | 시리얼 모니터 | 웹 브라우저 콘솔도 확인 가능 |
+
+## ⚠️ 실습 전 체크리스트
+
+1. **WiFi SSID 와 비밀번호**: 본인의 WiFi 정보로 반드시 수정하세요!
+2. **SPI/I2C 설정**: `SSD1306Wire.h` 사용 시 I2C 주소를 확인해야 합니다 (보통 0x3C).
+3. **메모리 사용량**: 웹서버 + IR 라이브러리가 동시에 작동하면 RAM 이 많이 사용됩니다. ESP32-CAM 보드는 권장하지 않습니다 (보통 TTGO 는 OK).
+4. **코드 배포**: 아두이노 IDE 에서 `File → Examples → Arduino WebServer → "WebServer"` 예제를 참고하여 기본 구조를 따라가세요.
+
+## 🎓 다음 단계 추천
+
+1. 위 코드를 작성한 후 시리얼 모니터로 실시간 로그 확인해보세요.
+2. 웹 브라우저 (localhost 또는 ESP32 IP) 에서 `0x` 값이 변화하는지 테스트하세요.
+3. IR 신호 수신 없이 웹서버만 작동하는지 먼저 분리 테스트해볼까요?
+
+더 복잡한 기능이 필요하면 WebSocket 과 같은 실시간 통신을 고려할 수도 있지만, **처음에는 HTTP 기반의 간단한 웹 모니터링**부터 시작해보시는 게 좋습니다! 🎯
+
+
+---
+
+## 질문 2
+
+Q: 현재와 같은 HTML 페이지 대신 WebSocket 을 이용해서 적외신 신호 데이터만 실시간으로 받아갈 수 있도록 만들고 싶다. 변경되어야 할 코드를 알려줘.
+A:
+# 🚀 IR 신호를 WebSocket 으로 실시간 전송하기!
+
+훌륭한 아이디어입니다! **WebSocket** 은 서버가 클라이언트에게 데이터를 자동으로 push(전송)할 수 있는 프로토콜로, HTML 페이지 전체를 다운로드하지 않아도 **순수 데이터만 받아올 수 있습니다**.
+
+---
+
+## 📦 필요한 라이브러리 추가 (Arduino IDE)
+
+먼저 다음 라이브러리를 설치해야 합니다:
+
+```
+Library Manager → "WebSocket" 검색 → "WebSockets.h" → Install
+Library Manager → "AsyncTCP" 검색 → "ESP32 Async Web Server" 또는 "ESPAsyncWebServer" → Install
+```
+
+> ⚠️ **중요**: ESP32 보드에서 `File → Examples → WebSocket examples → Basic` 예제를 참고하세요!
+
+---
+
+## 💻 WebSocket 버전 통합 코드
+
+아래 코드를 사용하시면 됩니다:
+
+```cpp
+#include <WiFi.h>
+#include <WebSocketsServer.h>
+#include <IRremote.h>
+#include "SSD1306Wire.h"
+
+// WiFi 설정 (반드시 본인 값으로 수정!)
+const char* SSID = "Your_WiFi_SSID";
+const char* PASS = "Your_WiFi_Pass";
+
+// WebSockets 서버 설정
+WebSocketsServer webSocket(81);  // 포트 81 사용 (HTTP 는 80)
+IRrecv ir(12);                    // GPIO12 연결
+decode_results results;
+String irCode = "---";            // 현재 IR 코드 저장용
+
+// OLED 설정
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire);
+
+void setup() {
+  Serial.begin(115200);
+  
+  // OLED 초기화
+  if (!display.begin(SSD1306_I2C_ADDRESS)) {
+    Serial.println("OLED Init Failed!");
+    return;
+  }
+  display.clear();
+  display.print("WebSocket Ready");
+  display.display();
+
+  // WiFi 연결
+  WiFi.begin(SSID, PASS);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\nWiFi Connected!");
+  Serial.print("IP: ");
+  Serial.println(WiFi.localIP());
+
+  // WebSockets 서버 시작
+  webSocket.begin();
+
+  // WebSocket 연결 요청 핸들러
+  webSocket.on("/", [] (WebSocket *ws) {
+    ws->print("{\"message\":\"WebSocket Connected!\"}");
+  });
+
+  // IR 신호 수신 및 처리
+  ir.enableIRIn();
+}
+
+void loop() {
+  // WebSockets 데이터 처리
+  if (webSocket.hasClient()) {
+    webSocket.loop();
+    
+    if (ir.decode(&results)) {
+      irCode = String("0x") + String(results.value, HEX);
+      
+      // WebSocket 으로 IR 코드 전송
+      for (WebSocket* client : webSocket.clients) {
+        if (client->available()) {
+          client->print(irCode);
+          client->flush();
+        }
+      }
+      
+      Serial.println(irCode);
+      ir.resume();
+      delay(500);
+    }
+  }
+
+  // OLED 화면 업데이트
+  display.clear();
+  display.print("IR: " + irCode);
+  display.display();
+  
+  delay(100);
+}
+```
+
+## 🔍 주요 변경점 정리
+
+| 항목 | HTTP 버전 (이전) | WebSocket 버전 (현재) | 차이점 |
+|------|------------------|----------------------|--------|
+| **포트** | 80 | 81 | WebSocket 은 별도 포트 필요 |
+| **프로토콜** | HTML 문서 반환 | JSON 텍스트 스트림 | 클라이언트는 데이터만 받음 |
+| **연결 관리** | 매번 새로 요청 | 지속적인 연결 유지 | 실시간推送 가능 |
+| **클라이언트 코드** | 전체 HTML 다운로드 | `fetch()`/`XMLHttpRequest` 사용 | 데이터 소비 효율성 ↑ |
+
+---
+
+## 📱 클라이언트 예제 (Web Browser 또는 App)
+
+WebSocket 서버에 접속하여 데이터를 받는 클라이언트 코드:
+
+```javascript
+// JavaScript (브라우저 콘솔이나 웹 앱에서 실행)
+const socket = new WebSocket('ws://192.168.x.x:81');
+
+socket.onopen = () => {
+  console.log("WebSocket 연결됨!");
+};
+
+socket.onmessage = (event) => {
+  // 수신한 IR 코드 표시 (예시)
+  const irCode = event.data;
+  console.log("IR Code:", irCode);
+  
+  // 화면에 업데이트
+  document.getElementById('ir-display').textContent = irCode;
+};
+
+socket.onclose = () => {
+  console.log("WebSocket 연결 종료");
+};
+```
+
+## ✅ 실습 체크리스트
+
+1. **포트 확인**: ESP32 웹서버가 80 번, WebSocket 이 81 번인지 확인 (충돌 방지)
+2. **브라우저 주소**: `http://ESP32_IP:81` 또는 `ws://ESP32_IP:81` 사용
+3. **시리얼 모니터**: 코드 업로드 시 `Serial.println` 로그 확인 가능
+4. **메모리 여유**: WebSocket 이 추가 RAM 을 차지하므로 OLED 라이브러리는 경량 버전 추천
+
+---
+
+## 🎯 팁: 더 발전시키기
+
+- **JSON 형식 표준화**: `{ "ir": "0x1A2B" }` 형식으로 데이터 구조화
+- **마지막 전송 시간**: `{ "ir": "...", "time": 1683702456 }` 추가하여 동기화
+- **다수 클라이언트 지원**: 웹서버와 WebSocket 서버를 병렬로 구동 가능
+
+이제 ESP32 가 IR 신호를 받아 WebSocket 으로 실시간 전송하는 IoT 디바이스를 완성하셨습니다! 🎉 다음 단계는 이 데이터를 다른 앱이나 데이터베이스로 연결해보는 것도 좋습니다!
+
+---
+
+## 질문 3
+
+Q: html 포맷 대신 JSON 포맷으로 IR 수신 신호의 HEX 문자열 데이터를 전송하고 싶다.
+A:
+# 📊 ESP32 종합 상태 모니터링 시스템 업그레이드!
+
+훌륭한 아이디어입니다! 이제 ESP32 가 **자신의 전반적인 상태를 포함**하여 WebSocket 으로 전송하면, 클라이언트에서 더 풍부한 정보를 확인할 수 있습니다.
+
+---
+
+## 🛠️ 추가 라이브러리 요구사항
+
+```bash
+Library Manager 에서 다음 라이브러리 설치:
+- ArduinoJson (JSON 데이터 처리)
+- WebSocketsServer
+- IRremote
+- SSD1306Wire / Adafruit_SSD1306
+- PubSubClient (선택: MQTT 와 연동 시)
+```
+
+---
+
+## 💻 업그레이드 버전 통합 코드
+
+```cpp
+#include <Arduino.h>
+#include <WiFi.h>
+#include <WebSocketsServer.h>
+#include <IRremote.h>
+#include "SSD1306Wire.h"
+#include <ArduinoJson.h>  // JSON 처리용 라이브러리
+
+// ========================================
+// ⚙️ 설정값 (실습 시 본인 값으로 수정!)
+// ========================================
+const char* SSID = "Your_WiFi_Name";
+const char* PASS = "Your_WiFi_Password";
+const uint32_t IP_MASK = 0xFFFFFFFF;  // 정적 IP 할당 (선택)
+
+// 핀 번호 설정
+#define IR_PIN 12          // IR 수신 모듈 연결 핀
+#define DHT_PIN 22         // DHT11 데이터핀 (선택, 없으면 주석 처리)
+#define OLED_I2C 0x3C      // OLED I2C 주소
+
+// ========================================
+// 📦 라이브러리 초기화
+// ========================================
+WebSocketsServer webSocket(81);              // WebSocket 서버 (포트 81)
+IRrecv ir(IR_PIN);                           // IR 수신 모듈
+decode_results results;
+String buffer;                               // IR 코드 임시 저장
+
+// DHT 센서 (선택 사항)
+#include <DHT.h>
+DHT dht(DHT_PIN, DHT_SENSOR_TYPE, false);    // DHT 타입: 11/21/22
+
+// OLED 디스플레이 초기화
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire);
+
+// ========================================
+// 📝 상태 변수 관리
+// ========================================
+const char* statusString[] = {"연결 중", "연결 실패", "연결 끊김"};
+int wifiStatus = WL_DISCONNECTED;            // 0: 연결됨, 1: 연결중, 2: 실패
+
+float temperature = 0.0;                     // 온도 값
+float humidity = 0.0;                        // 습도 값
+unsigned long lastIRTime = 0;                // 마지막 IR 수신 시간
+int irReceivedCount = 0;                     // 수신된 IR 횟수
+unsigned long uptimeSeconds = 0;             // ESP32 가동 시간 (초)
+
+// ========================================
+// 🔧 setup() 함수: 초기화 및 설정
+// ========================================
+void setup() {
+  Serial.begin(115200);  // 시리얼 통신 시작
+
+  // OLED 화면 초기화
+  if (!display.begin(SSD1306_I2C, SCREEN_WIDTH)) {
+    Serial.println("OLED Init Failed!");
+  } else {
+    display.clear();
+    display.print("System Ready");
+    display.display();
+  }
+
+  // IR 수신 모듈 활성화
+  ir.enableIRIn();
+
+  // DHT 센서 설정 (선택 사항)
+  #if defined(DHT_PIN)
+  dht.begin();
+  #endif
+
+  // WiFi 연결 시도
+  Serial.print("Connecting to WiFi: ");
+  Serial.println(SSID);
+  
+  WiFi.setHostname("ESP32_IR_WS");
+  WiFi.mode(WIFI_STA);
+  
+  WiFi...
+  
+  (답변중 중단됨)
+
+==================================================================
+
+# DeepSeek R1 14b 테스트 결과
+
+## 질문 1
+
+Q: 적외선 신호를 받으면 이 값을 wifi 로도 확인할 수 있도록 ESP32 웹 서버 기능도 넣고 싶다. 이 기능을 추가한 코드를 보여줘.
+A:
+
+
+### 답변: IR 신호를 통해 값을 확인하는 웹 서버 기능 추가하기
+
+네트워크를 통해 IR신호 값을 공유하고자 합니다. ESP32에서 Wi-Fi를 사용해 데이터를 보내는 방법은 다음과 같습니다.
+
+```cpp
+#include <IRremote.h>
+#include <WiFi.h>
+#include <WebServer.h>
+
+#define SSID "your_SSID"
+#define PASS "your_PASSWORD"
+
+IRrecv ir(12);
+decode_results results;
+WebServer server(80);
+
+String response;
+
+void setup() {
+  // 네트워크 세팅
+  WiFi.begin(SSID, PASS);
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(1000);
+    Serial.println("Connecting to Wi-Fi...");
+  }
+
+  // 웹 서버 세팅
+  server.on("/ir-signal", HTTP_GET, handleIRSignal);
+
+  ir.enableIRIn();
+  server.begin();
+}
+
+void loop() {
+  if (ir.decode(&results)) {
+    response = "0x" + String(results.value, HEX);
+    Serial.println(response);
+    ir.resume();
+  }
+  
+  // 웹 서버 요청 처리
+  server.handleClient();
+  delay(100);
+}
+
+// 핸들러 함수: "/ir-signal" 경로에 접속 시 IR신호 값을 보내는 함수
+void handleIRSignal(WebServer& server) {
+  String response = "No signal received";
+  
+  if (!response.isEmpty()) {
+    response = "IR Signal Value: " + response;
+  }
+  
+  server.send(200, "text/plain", response);
+}
+```
+
+### 설명
+
+1. **라이브러리 포함**:
+   - `WebServer` 라이브러리를 통해 ESP32에서 웹 서버를 구동할 수 있습니다.
+   
+2. **네트워크 세팅**:
+   - 학습자님의 무선랜 SSID와 비밀번호로 Wi-Fi에 연결합니다.
+
+3. **웹 서버 세팅**:
+   - 경로 `/ir-signal` 에 접속하면 IR신호 값을 보내는 핸들러 함수를 등록합니다.
+   
+4. **데이터 전송**:
+   - IR신호가 수신되면 `response` 변수에 값을 저장하고, 웹 서버 핸들러에서 이 값을 클라이언트에게 보냅니다.
+
+5. **핸들러 함수**:
+   - 접속한 클라이언트에게 HTML 포맷으로 값을 보내며, `200 OK` 상태 메시지를 포함합니다.
+
+### 사용 방법
+
+1. ESP32에 코드를 업로드합니다.
+2. ESP32가 연결된 Wi-Fi 네트워크에서 브라우저를 열고 주소창에:
+   ```
+   http://[ESP32의 IP주소]/ir-signal
+   ```
+   입력 후 Enter 펫습니다.
+3. IR 리모컨 버튼을 누르면 페이지가 업데이트되고 값이 표시됩니다.
+
+### 참고사항
+
+- ESP32의 IP 주소를 모르는 경우, `WiFi.localIP()` 함수로 확인할 수 있습니다.
+- 핸들러에 추가적인 보안(인증)을 원하시면 Basic 인증 등을 추가하실 수 있습니다.
+
+---
+
+## 질문 2
+
+Q: 현재와 같은 HTML 페이지 대신 WebSocket 을 이용해서 적외신 신호 데이터만 실시간으로 받아갈 수 있도록 만들고 싶다. 변경되어야 할 코드를 알려줘.
+A:
+
+(답변중 중단됨)
+
+
+
+
